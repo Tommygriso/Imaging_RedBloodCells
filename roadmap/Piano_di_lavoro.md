@@ -1,0 +1,71 @@
+# Progetto Image Processing – Piano di lavoro
+
+2 dicembre 2026
+
+## Obiettivo
+
+Individuare quali descrittori distinguono ciascun tipo di globulo rosso e valutare quanto bene la nostra pipeline li riconosce, usando come verità le etichette del dataset Chula-RBC-12.
+
+## Dati: divisione in training e test
+
+Uno script Python divide le immagini in due cartelle, training e test, in modo che ogni gruppo abbia circa il 75% delle sue cellule nel training e il 25% nel test.
+
+- Si scartano le immagini senza etichette: restano 621 immagini con 22.106 cellule etichettate.
+- La divisione è per immagine, non per cellula: tutte le cellule di un'immagine finiscono nella stessa cartella.
+- Le immagini consecutive vengono dallo stesso vetrino. Per non avere lo stesso vetrino in entrambe le cartelle, lo script sposta blocchi di 5 immagini consecutive. Una prova con blocchi di 5 dà tra il 73% e il 77% di ogni gruppo nel training.
+
+## Fase 1: training
+
+1. La macro di training segmenta tutte le cellule delle immagini di training, indipendentemente dalla forma, e assegna a ognuna i descrittori e la classe di Chula.
+2. Per ogni gruppo si individuano i descrittori che lo distinguono dagli altri e si fissano i vincoli (soglie) su quei descrittori.
+
+## Fase 2: test
+
+1. La macro di test usa la stessa identica segmentazione sulle immagini di test e assegna ogni cellula trovata a un gruppo con i vincoli della Fase 1, senza ritoccarli. L'assegnazione non è mai forzata: una cellula che non rispetta i vincoli di nessun gruppo viene classificata come ignota.
+2. Ogni cellula etichettata da Chula ha uno di quattro esiti:
+    - **non trovata**: il suo punto non cade in nessuna cellula segmentata;
+    - **unita**: cade in una cellula segmentata che contiene anche un'altra etichetta;
+    - **trovata e assegnata al gruppo giusto**;
+    - **trovata e assegnata a un gruppo sbagliato, oppure classificata ignota**.
+3. Le cellule trovate senza etichetta non si possono giudicare e si escludono.
+4. Le etichette su cellule che toccano il bordo dell'immagine si escludono dal conteggio, perché la macro scarta quelle cellule di proposito.
+
+## Valutazione
+
+Per ogni gruppo si calcola, sommando i conteggi di tutte le immagini di test (non facendo la media delle percentuali per immagine):
+
+- **Efficienza di segmentazione**: cellule trovate (non unite) / cellule etichettate.
+- **Efficienza di identificazione**: cellule assegnate al gruppo giusto / cellule trovate.
+- **Efficienza totale**: il prodotto delle due, cioè cellule assegnate al gruppo giusto / cellule etichettate.
+- **Purezza**: tra le cellule etichettate assegnate a un gruppo, quante appartengono davvero a quel gruppo.
+- **Matrice di migrazione**: righe = gruppo vero, colonne = gruppo assegnato, più le colonne "ignota", "non trovata" e "unita".
+
+Esempio: se il gruppo 8 ha 20 cellule e 15 sono assegnate correttamente, la riga del gruppo 8 della matrice dice quante delle 5 mancanti non sono state trovate, quante sono rimaste unite e in quale gruppo sono finite le altre.
+
+Più i vincoli sono stretti, più cellule finiscono tra le ignote: la purezza dei gruppi sale e l'efficienza scende. Una cellula che rispetta i vincoli di più gruppi va assegnata con una regola fissata in anticipo, per esempio un ordine di priorità tra i gruppi.
+
+## Risultato atteso
+
+Una tabella che indica, per ogni tipo di cellula, i descrittori più efficaci, e una misura dell'accuratezza della pipeline completa.
+
+## Decisioni prese
+
+- **Classi**: tutte quelle del dataset.
+- **Descrittori**: quelli del documento "Descrittori di forma e texture per la classificazione dei globuli rossi":
+    - dimensione: area;
+    - forma: formfactor, roundness, compactness, aspect ratio, solidity, convexity e descrittori di Fourier normalizzati;
+    - intensità e texture sul canale verde: mean, deviazione standard, uniformity, entropy, skew, roughness e rapporto tra intensità centrale e media della cellula.
+
+## Prossimi passi
+
+- [ ] Creare il repository GitHub del progetto.
+- [x] Decidere quali classi includere.
+- [x] Scrivere lo script Python che divide le immagini in training e test: 75/25 per ogni gruppo, a blocchi di 5 immagini consecutive, senza le immagini prive di etichette.
+- [x] Scegliere i descrittori da calcolare.
+- [x] Far girare la macro di training: per ogni cellula, i descrittori e la classe di Chula.
+- [ ] Rilanciare la macro di training con la tolleranza di 5 px sulle etichette (colonna snapped).
+- [ ] Valutare quali grafici fare con i dati del cells.csv di training per capire se alcuni descrittori sono migliori di altri (usando solo le cellule con classe da 0 a 12, esclusa la 10, e senza snapped).
+- [ ] Scegliere per ogni gruppo i descrittori che lo identificano meglio.
+- [ ] Calcolare gli intervalli dei descrittori scelti per ogni gruppo (media ± k·σ oppure percentili, da decidere) e la regola per le cellule che rientrano in più gruppi.
+- [ ] Scrivere il documento con i criteri di selezione, del tipo "gruppo 7 → AspectRatio tra x e y e FDp2 tra z e k".
+- [ ] Applicare i criteri al test e calcolare per ogni gruppo le efficienze, la purezza e la matrice di migrazione.

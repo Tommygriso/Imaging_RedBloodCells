@@ -1,0 +1,15 @@
+# File di sistema del Mac
+.DS_Store
+
+# Dataset di Chula: si scarica dal loro GitHub (vedi README.md)
+Original Dataset/
+*.zip
+
+# Copie delle immagini create da split_dataset.py: si rigenerano con lo script
+# (split.csv e report.txt invece si caricano: documentano la divisione)
+split/train/
+split/test/
+
+# Risultati vecchi e immagini di controllo: si rigenerano con la macro
+results/Old results/
+results/**/qc/

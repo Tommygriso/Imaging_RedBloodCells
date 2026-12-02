@@ -222,7 +222,7 @@ def main():
         return
 
     # ci si ferma solo se le cartelle delle immagini esistono gia'
-    # (split.csv e report.txt, che stanno nel repository, vengono riscritti)
+    # (se ci sono gia' split.csv e report.txt, vengono riscritti)
     existing = [s for s in ("train", "test") if os.path.exists(os.path.join(a.out, s))]
     if existing:
         sys.exit(f"\nIn {a.out} esistono gia' le cartelle {', '.join(existing)}: "

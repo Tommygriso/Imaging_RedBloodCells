@@ -18,7 +18,7 @@ Imaging_RedBloodCells/
 │   └── Chula-RBC-12-Dataset-main/
 │       ├── Dataset/          738 immagini .jpg (640x480)
 │       └── Label/            un file .txt per immagine: righe "x y classe"
-├── split/                    creata da split_dataset.py
+├── split/                    creata da split_dataset.py (non e' su GitHub)
 │   ├── train/Dataset, train/Label
 │   ├── test/Dataset,  test/Label
 │   ├── split.csv             per ogni immagine: blocco, training o test, cellule per classe
@@ -82,7 +82,7 @@ In pochi secondi stampa il percorso del dataset usato e una tabella con le cellu
 3. Cerca la divisione in cui **ogni classe** ha circa il **75% delle sue cellule nel training** e il 25% nel test. Parte da divisioni casuali e sposta un blocco alla volta finché le percentuali migliorano; ogni classe pesa allo stesso modo, così anche le classi rare contano.
 4. **Copia** (non sposta) immagini ed etichette in `split/train` e `split/test`. Il dataset originale non viene toccato.
 
-Con il seme predefinito (42) la divisione è sempre la stessa: 449 immagini di training e 172 di test, con ogni classe tra il 73% e il 76% nel training. È la divisione già documentata in `split/split.csv` e `split/report.txt`.
+Con il seme predefinito (42) la divisione è sempre la stessa: 449 immagini di training e 172 di test, con ogni classe tra il 73% e il 76% nel training. Lo script scrive anche `split/split.csv` (per ogni immagine: training o test) e `split/report.txt` (la tabella delle percentuali).
 
 **Opzioni:**
 
@@ -95,7 +95,7 @@ Con il seme predefinito (42) la divisione è sempre la stessa: 449 immagini di t
 | `--seed 42` | 42 | seme casuale: stesso seme, stessa divisione |
 | `--dry-run` | – | calcola e stampa la divisione senza copiare nulla |
 
-Se in `split/` esistono già le cartelle `train` e `test`, lo script si ferma senza sovrascrivere: per rifare la divisione, cancellatele prima (oppure usate `--out` con un'altra cartella). `split.csv` e `report.txt`, che sono nel repository, vengono semplicemente riscritti: con il seme predefinito risultano identici.
+Se esiste già una cartella `split/` con dentro `train` e `test`, lo script si ferma senza sovrascrivere: per rifare la divisione, cancellatela (oppure usate `--out` con un'altra cartella).
 
 ## Come proseguire
 

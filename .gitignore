@@ -5,10 +5,9 @@
 Original Dataset/
 *.zip
 
-# Copie delle immagini create da split_dataset.py: si rigenerano con lo script
-# (split.csv e report.txt invece si caricano: documentano la divisione)
-split/train/
-split/test/
+# Cartella creata da split_dataset.py (immagini, split.csv, report.txt):
+# si rigenera sempre identica con lo script (seme fisso)
+split/
 
 # Risultati vecchi e immagini di controllo: si rigenerano con la macro
 results/Old results/

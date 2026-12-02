@@ -9,7 +9,8 @@ Regole:
 - le immagini vengono spostate a blocchi di BLOCK immagini consecutive (default 5),
   perche' immagini vicine vengono quasi sempre dallo stesso vetrino.
 
-Le immagini originali NON vengono toccate: lo script le COPIA in:
+Le immagini originali NON vengono toccate: lo script le COPIA in
+(<out> e' la cartella split/ accanto a questo file, se non si usa --out):
     <out>/train/Dataset   <out>/train/Label
     <out>/test/Dataset    <out>/test/Label
 Scrive anche:
@@ -220,9 +221,12 @@ def main():
         print("\n--dry-run: nessun file copiato.")
         return
 
-    if os.path.exists(a.out) and os.listdir(a.out):
-        sys.exit(f"\nLa cartella di uscita {a.out} esiste e non e' vuota: "
-                 f"cancellala o scegline un'altra con --out.")
+    # ci si ferma solo se le cartelle delle immagini esistono gia'
+    # (split.csv e report.txt, che stanno nel repository, vengono riscritti)
+    existing = [s for s in ("train", "test") if os.path.exists(os.path.join(a.out, s))]
+    if existing:
+        sys.exit(f"\nIn {a.out} esistono gia' le cartelle {', '.join(existing)}: "
+                 f"cancellale per rifare la divisione, oppure scegli un'altra cartella con --out.")
     for s in ("train", "test"):
         os.makedirs(os.path.join(a.out, s, "Dataset"), exist_ok=True)
         os.makedirs(os.path.join(a.out, s, "Label"), exist_ok=True)

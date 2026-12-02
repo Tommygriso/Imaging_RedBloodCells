@@ -14,7 +14,7 @@ Michele, Rebecca, Anna, Caterina, Tommaso, Sofia, Lisa, Lorenzo, Ivan, Mila.
 Imaging_RedBloodCells/
 ├── README.md                 questo file
 ├── split_dataset.py          divide le immagini in training e test
-├── Original Dataset/         dataset di Chula (da scaricare, vedi sotto; non e' su GitHub)
+├── Original Dataset/         dataset di Chula: da scaricare (vedi Installazione), escluso da GitHub
 │   └── Chula-RBC-12-Dataset-main/
 │       ├── Dataset/          738 immagini .jpg (640x480)
 │       └── Label/            un file .txt per immagine: righe "x y classe"
@@ -37,38 +37,41 @@ Imaging_RedBloodCells/
 
 ## Cosa serve
 
-- **Python 3** (nessuna libreria esterna per `split_dataset.py`). Su Mac, se `python3` non c'è, il Terminale propone di installare gli strumenti per sviluppatori.
+- **Python 3**, senza librerie esterne. Su Mac, se `python3` non c'è, il Terminale propone di installare gli strumenti per sviluppatori.
 - **ImageJ** o **Fiji** aggiornato (Help > Update ImageJ).
 - Il **dataset Chula-RBC-12** (circa 180 MB), che non è nel repository.
 
-## Come riprodurre tutto
+## Installazione
 
-### 1. Scaricare il dataset e metterlo al posto giusto
-
-1. Andare su <https://github.com/Chula-PIC-Lab/Chula-RBC-12-Dataset>, premere **Code > Download ZIP** ed estrarre lo zip.
-2. Creare nella cartella del progetto una cartella chiamata esattamente `Original Dataset` e spostarci dentro la cartella estratta `Chula-RBC-12-Dataset-main`.
-
-Il percorso finale deve essere:
+### 1. Scaricare il progetto
 
 ```
-Imaging_RedBloodCells/Original Dataset/Chula-RBC-12-Dataset-main/Dataset/1.jpg
-Imaging_RedBloodCells/Original Dataset/Chula-RBC-12-Dataset-main/Label/1.txt
+git clone https://github.com/Tommygriso/Imaging_RedBloodCells.git
 ```
 
-Lo script cerca da solo, nelle sottocartelle, la cartella che contiene sia `Dataset/` sia `Label/`: se la mettete altrove funziona lo stesso, purché ce ne sia una sola. In alternativa si indica il percorso con `--dataset` (vedi sotto).
+(oppure, su GitHub, **Code > Download ZIP**).
 
-### 2. Dividere le immagini in training e test
+### 2. Aggiungere il dataset
 
-Dal Terminale, nella cartella del progetto:
+Scaricare il dataset da <https://github.com/Chula-PIC-Lab/Chula-RBC-12-Dataset> (**Code > Download ZIP**), estrarlo e mettere la cartella estratta **dentro la cartella del progetto**. La posizione consigliata è:
 
 ```
-cd "percorso/della/cartella/Imaging_RedBloodCells"
+Original Dataset/Chula-RBC-12-Dataset-main/
+├── Dataset/    738 immagini .jpg
+└── Label/      un file .txt per immagine
+```
+
+Il nome `Original Dataset` non è richiesto dallo script, ma è quello escluso dal `.gitignore`: con un altro nome il dataset (180 MB) finirebbe su GitHub al primo `git add`. Lo script trova da solo qualsiasi cartella che contenga `Dataset/` e `Label/`, purché stia dentro la cartella del progetto (fino a tre livelli sotto lo script) e ce ne sia una sola. Se il dataset è altrove, si indica con `--dataset`.
+
+### 3. Dividere le immagini in training e test
+
+```
 python3 split_dataset.py
 ```
 
-(Su Mac si può scrivere `cd ` e trascinare la cartella nella finestra del Terminale.)
+Lo script si può lanciare da qualunque cartella del Terminale, indicando il suo percorso (su Mac si scrive `python3 ` e si trascina il file nella finestra). Cerca il dataset e crea la cartella `split/` accanto a sé, non nella cartella da cui viene lanciato.
 
-In pochi secondi lo script stampa il percorso del dataset usato e una tabella con le cellule di ogni classe nel training e nel test, e crea la cartella `split/`.
+In pochi secondi stampa il percorso del dataset usato e una tabella con le cellule di ogni classe nel training e nel test.
 
 **Come divide le immagini:**
 
@@ -77,22 +80,24 @@ In pochi secondi lo script stampa il percorso del dataset usato e una tabella co
 3. Cerca la divisione in cui **ogni classe** ha circa il **75% delle sue cellule nel training** e il 25% nel test. Parte da divisioni casuali e sposta un blocco alla volta finché le percentuali migliorano; ogni classe pesa allo stesso modo, così anche le classi rare contano.
 4. **Copia** (non sposta) immagini ed etichette in `split/train` e `split/test`. Il dataset originale non viene toccato.
 
-Con il seme predefinito (42) la divisione è sempre la stessa: 449 immagini di training e 172 di test, con ogni classe tra il 73% e il 76% nel training (dettagli in `split/report.txt`).
+Con il seme predefinito (42) la divisione è sempre la stessa: 449 immagini di training e 172 di test, con ogni classe tra il 73% e il 76% nel training. È la divisione già documentata in `split/split.csv` e `split/report.txt`.
 
 **Opzioni:**
 
 | Opzione | Default | Significato |
 | --- | --- | --- |
 | `--dataset "percorso"` | ricerca automatica | cartella che contiene `Dataset/` e `Label/` |
-| `--out "percorso"` | `split` | cartella di uscita |
+| `--out "percorso"` | `split/` accanto allo script | cartella di uscita |
 | `--train 0.75` | 0.75 | frazione di cellule nel training |
 | `--block 5` | 5 | immagini consecutive per blocco |
 | `--seed 42` | 42 | seme casuale: stesso seme, stessa divisione |
 | `--dry-run` | – | calcola e stampa la divisione senza copiare nulla |
 
-Se la cartella `split` esiste già e non è vuota, lo script si ferma senza sovrascrivere: per rifare la divisione, cancellatela prima.
+Se in `split/` esistono già le cartelle `train` e `test`, lo script si ferma senza sovrascrivere: per rifare la divisione, cancellatele prima (oppure usate `--out` con un'altra cartella). `split.csv` e `report.txt`, che sono nel repository, vengono semplicemente riscritti: con il seme predefinito risultano identici.
 
-### 3. Calcolare i descrittori sulle immagini di training
+## Come proseguire
+
+### Calcolare i descrittori sulle immagini di training
 
 1. In ImageJ aprire `Macros/rbc_training.ijm` e lanciarla con **Macros > Run Macro** (⌘R).
 2. Scegliere, nell'ordine: `split/train/Dataset`, `split/train/Label`, `results/train` (vuota).
@@ -100,7 +105,7 @@ Se la cartella `split` esiste già e non è vuota, lo script si ferma senza sovr
 
 Dettagli sulla macro in `Macros/README.md`, sui file prodotti in `results/README.md`.
 
-### 4. Prossimi passi
+### Prossimi passi
 
 Scelta dei descrittori per ogni gruppo, criteri di selezione e applicazione al test: vedi `roadmap/Piano_di_lavoro.md`.
 

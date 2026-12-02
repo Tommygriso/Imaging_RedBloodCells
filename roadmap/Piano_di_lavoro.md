@@ -58,7 +58,7 @@ Una tabella che indica, per ogni tipo di cellula, i descrittori più efficaci, e
 
 ## Prossimi passi
 
-- [ ] Creare il repository GitHub del progetto.
+- [x] Creare il repository GitHub del progetto.
 - [x] Decidere quali classi includere.
 - [x] Scrivere lo script Python che divide le immagini in training e test: 75/25 per ogni gruppo, a blocchi di 5 immagini consecutive, senza le immagini prive di etichette.
 - [x] Scegliere i descrittori da calcolare.

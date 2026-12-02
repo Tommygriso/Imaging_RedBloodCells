@@ -5,7 +5,7 @@ Macro ImageJ che, per ogni immagine di una cartella, segmenta tutti i globuli ro
 ## Come si lancia
 
 1. In ImageJ: **File > Open** su `rbc_training.ijm` (oppure trascinarla sulla barra di ImageJ).
-2. **Macros > Run Macro** (⌘R).
+2. **Macros > Run Macro** (⌘R su Mac, Ctrl+R su Windows).
 3. Scegliere, nell'ordine, le tre cartelle richieste:
     1. immagini: `split/train/Dataset`
     2. etichette: `split/train/Label`

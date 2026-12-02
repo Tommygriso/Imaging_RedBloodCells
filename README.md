@@ -69,6 +69,8 @@ Il nome `Original Dataset` non è richiesto dallo script, ma è quello escluso d
 python3 split_dataset.py
 ```
 
+Su Windows, nel Prompt dei comandi o in PowerShell: `py split_dataset.py` (oppure `python split_dataset.py`).
+
 Lo script si può lanciare da qualunque cartella del Terminale, indicando il suo percorso (su Mac si scrive `python3 ` e si trascina il file nella finestra). Cerca il dataset e crea la cartella `split/` accanto a sé, non nella cartella da cui viene lanciato.
 
 In pochi secondi stampa il percorso del dataset usato e una tabella con le cellule di ogni classe nel training e nel test.
@@ -99,7 +101,7 @@ Se in `split/` esistono già le cartelle `train` e `test`, lo script si ferma se
 
 ### Calcolare i descrittori sulle immagini di training
 
-1. In ImageJ aprire `Macros/rbc_training.ijm` e lanciarla con **Macros > Run Macro** (⌘R).
+1. In ImageJ aprire `Macros/rbc_training.ijm` e lanciarla con **Macros > Run Macro** (⌘R su Mac, Ctrl+R su Windows).
 2. Scegliere, nell'ordine: `split/train/Dataset`, `split/train/Label`, `results/train` (vuota).
 3. Circa 15 minuti per 449 immagini. Il risultato principale è `results/train/cells.csv`: una riga per cellula, con la classe di Chula (colonna `class`) e tutti i descrittori.
 

@@ -1,6 +1,6 @@
 # Progetto Image Processing – Piano di lavoro
 
-2 dicembre 2026
+3 dicembre 2026
 
 ## Obiettivo
 
@@ -63,9 +63,24 @@ Una tabella che indica, per ogni tipo di cellula, i descrittori più efficaci, e
 - [x] Scrivere lo script Python che divide le immagini in training e test: 75/25 per ogni gruppo, a blocchi di 5 immagini consecutive, senza le immagini prive di etichette.
 - [x] Scegliere i descrittori da calcolare.
 - [x] Far girare la macro di training: per ogni cellula, i descrittori e la classe di Chula.
-- [ ] Rilanciare la macro di training con la tolleranza di 5 px sulle etichette (colonna snapped).
-- [ ] Valutare quali grafici fare con i dati del cells.csv di training per capire se alcuni descrittori sono migliori di altri (usando solo le cellule con classe da 0 a 12, esclusa la 10, e senza snapped).
+- [ ] Versioni su GitHub, prima di caricare la v2: mettere l'etichetta (tag) `v1` sull'ultimo commit di oggi e caricare `VERSIONI.md`, che descrive in breve ogni versione e perché si è passati alla successiva.
+- [x] Aggiornare la macro di training (`Macros/rbc_training.ijm`):
+    - tre file di cellule: `cells_all.csv` (tutte), `cells_good.csv` (solo le buone, su cui studiare i descrittori) e `cells_discarded.csv` (solo le scartate);
+    - in tutti e tre una colonna `motivo` (vuota per le buone) e una colonna 0/1 per ogni motivo di scarto: senza etichetta, classe 10, unite, bordo, bastoncino, snapped. Se una cellula ha più motivi, in `motivo` va il primo in quest'ordine;
+    - descrittori calcolati anche per le cellule sul bordo, per mostrare nel paper perché si scartano;
+    - le cellule snapped si scartano. La tolleranza di 5 px resta solo per sapere a quale cellula va l'etichetta, così nel riepilogo risultano "snapped" e non "non trovate";
+    - bastoncino: maschera fissa `Macros/fiber_mask.png`, ricavata dalla mediana delle immagini 1–49 e applicata solo a quelle; si scarta ogni cellula che la tocca;
+    - in `labels.csv` una colonna `motivo` per ogni etichetta: buona, non trovata, oppure il motivo della sua cellula;
+    - un riepilogo `.txt`: sulle cellule trovate, quante sono senza etichetta e, tra le etichettate, quante si scartano per ciascun motivo; lo stesso dal lato delle etichette di Chula, comprese le non trovate. Tutto in totale e per gruppo, con la nota che le cellule unite con una sola etichetta non si possono contare.
+- [x] Provare la macro v2 su poche immagini (8 immagini di training, 5 delle quali tra 1 e 49 per controllare il bastoncino) e correggere gli eventuali errori.
+- [x] Rilanciare la macro aggiornata sulle immagini di training.
+- [x] Aggiornare i README (quello principale, `Macros/README.md` e `results/README.md`) con i nuovi file e le nuove colonne; nel README principale aggiungere il rimando a `VERSIONI.md`.
+- [x] Scrivere `roadmap/Criteri_di_esclusione.md`, richiamato dal README: perché nel training si escludono le cellule senza etichetta, di classe 10, unite, sul bordo, sul bastoncino e snapped; e perché nel test si escludono solo bordo e bastoncino, mentre unite e non trovate contano come errori.
+- [ ] Caricare la v2 su GitHub, mettere l'etichetta `v2` e aggiornare `VERSIONI.md`.
+- [ ] Valutare quali grafici fare con i dati di `cells_good.csv` del training per capire se alcuni descrittori sono migliori di altri.
 - [ ] Scegliere per ogni gruppo i descrittori che lo identificano meglio.
 - [ ] Calcolare gli intervalli dei descrittori scelti per ogni gruppo (media ± k·σ oppure percentili, da decidere) e la regola per le cellule che rientrano in più gruppi.
 - [ ] Scrivere il documento con i criteri di selezione, del tipo "gruppo 7 → AspectRatio tra x e y e FDp2 tra z e k".
+- [ ] Scrivere la macro di test: la stessa identica segmentazione del training, ma calcola solo i descrittori usati nei criteri.
 - [ ] Applicare i criteri al test e calcolare per ogni gruppo le efficienze, la purezza e la matrice di migrazione.
+- [ ] Per il paper: caricare lo zip con le immagini di controllo (`qc`) della v1, oggi in `results/Old results`, come allegato dell'etichetta `v1` nella pagina *Releases* di GitHub. Nel repository normale non entra, perché il `.gitignore` esclude i file `.zip` e la cartella `Old results`.

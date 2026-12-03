@@ -4,6 +4,14 @@ Progetto di Image Processing (laurea magistrale): riconoscimento dei tipi di glo
 
 **Obiettivo:** individuare quali descrittori di dimensione, forma, Fourier e texture distinguono ciascun tipo di globulo rosso, e valutare quanto bene la nostra pipeline (segmentazione in ImageJ + criteri di selezione sui descrittori) li riconosce, usando come verità le etichette del dataset.
 
+## Da dove partire
+
+- **A che punto siamo e cosa resta da fare:** `roadmap/Piano_di_lavoro.md`.
+- **Storia delle versioni**, cosa è cambiato e perché: `VERSIONI.md`.
+- **Rifare tutto da zero:** le sezioni *Installazione* e *Far girare la macro di training* qui sotto.
+- **Cosa fa la macro:** `Macros/README.md`. **Come leggere i risultati:** `results/README.md`.
+- **Perché alcune cellule si scartano:** `roadmap/Criteri_di_esclusione.md`.
+
 ## Team
 
 Michele, Rebecca, Anna, Caterina, Tommaso, Sofia, Lisa, Lorenzo, Ivan, Mila.
@@ -13,25 +21,31 @@ Michele, Rebecca, Anna, Caterina, Tommaso, Sofia, Lisa, Lorenzo, Ivan, Mila.
 ```
 Imaging_RedBloodCells/
 ├── README.md                 questo file
+├── VERSIONI.md               le versioni del progetto e perché si è passati alla successiva
 ├── split_dataset.py          divide le immagini in training e test
 ├── Original Dataset/         dataset di Chula: da scaricare (vedi Installazione), escluso da GitHub
 │   └── Chula-RBC-12-Dataset-main/
 │       ├── Dataset/          738 immagini .jpg (640x480)
 │       └── Label/            un file .txt per immagine: righe "x y classe"
-├── split/                    creata da split_dataset.py (non e' su GitHub)
+├── split/                    creata da split_dataset.py (non è su GitHub)
 │   ├── train/Dataset, train/Label
 │   ├── test/Dataset,  test/Label
 │   ├── split.csv             per ogni immagine: blocco, training o test, cellule per classe
 │   └── report.txt            percentuali di cellule per classe nel training e nel test
 ├── Macros/
-│   ├── rbc_training.ijm      macro ImageJ: segmentazione + etichette + descrittori
+│   ├── rbc_training.ijm      macro ImageJ di training: segmentazione, etichette, descrittori, scarti
+│   ├── fiber_mask.png        maschera del "bastoncino", lo sporco fisso sull'ottica (immagini 1–49)
+│   ├── make_fiber_mask.py    come è stata ottenuta la maschera (non serve lanciarlo)
+│   ├── macro_segmentation.txt  macro di partenza del corso, tenuta solo come riferimento
 │   └── README.md             cosa fa la macro, passo per passo
 ├── results/
 │   ├── README.md             come leggere i file dei risultati
 │   ├── train/                risultati della macro sulle immagini di training
-│   └── test/                 risultati sulle immagini di test
+│   ├── test/                 risultati sulle immagini di test
+│   └── Old results/          risultati delle versioni precedenti, solo in locale (esclusa da GitHub)
 └── roadmap/
     ├── Piano_di_lavoro.md    obiettivi, fasi e prossimi passi
+    ├── Criteri_di_esclusione.md   perché si scartano alcune cellule, nel training e nel test
     └── Descrittori_globuli_rossi.md   descrittori scelti e valori attesi per classe
 ```
 
@@ -39,6 +53,7 @@ Imaging_RedBloodCells/
 
 - **Python 3**, senza librerie esterne. Su Mac, se `python3` non c'è, il Terminale propone di installare gli strumenti per sviluppatori.
 - **ImageJ** o **Fiji** aggiornato (Help > Update ImageJ).
+- Solo per rifare la maschera del bastoncino, cosa che non serve: le librerie Python `numpy`, `scipy` e `Pillow`.
 - Il **dataset Chula-RBC-12** (circa 180 MB), che non è nel repository.
 
 ## Installazione
@@ -97,13 +112,21 @@ Con il seme predefinito (42) la divisione è sempre la stessa: 449 immagini di t
 
 Se esiste già una cartella `split/` con dentro `train` e `test`, lo script si ferma senza sovrascrivere: per rifare la divisione, cancellatela (oppure usate `--out` con un'altra cartella).
 
-## Come proseguire
+## Far girare la macro di training
 
-### Calcolare i descrittori sulle immagini di training
+1. In Fiji (o ImageJ) scegliere **Plugins › Macros › Run…** e selezionare `Macros/rbc_training.ijm`. Lanciata così, la macro trova da sola `Macros/fiber_mask.png`; se invece la si apre nell'editor e la si lancia da lì, può chiedere dove si trova la maschera: basta selezionarla nella cartella `Macros`.
+2. Scegliere, nell'ordine, le tre cartelle:
+    1. immagini: `split/train/Dataset`
+    2. etichette: `split/train/Label`
+    3. risultati: `results/train`, vuota (i file vecchi vanno spostati in `results/Old results/`)
+3. Per 449 immagini serve circa mezz'ora. Il file `results/train/summary.csv` si aggiorna dopo ogni immagine, quindi mostra a che punto è; alla fine la finestra *Log* scrive "Fatto: 449 immagini…". Per fermarla: cliccare sulla finestra principale di Fiji e premere **Esc**.
 
-1. In ImageJ aprire `Macros/rbc_training.ijm` e lanciarla con **Macros > Run Macro** (⌘R su Mac, Ctrl+R su Windows).
-2. Scegliere, nell'ordine: `split/train/Dataset`, `split/train/Label`, `results/train` (vuota).
-3. Circa 15 minuti per 449 immagini. Il risultato principale è `results/train/cells.csv`: una riga per cellula, con la classe di Chula (colonna `class`) e tutti i descrittori.
+Cosa si ottiene, in breve:
+
+- `cells_good.csv`: le cellule da usare per studiare i descrittori, una riga per cellula con la classe di Chula (colonna `class`) e tutti i descrittori;
+- `cells_discarded.csv`: le cellule scartate, con il motivo (colonna `motivo`); `cells_all.csv` le contiene tutte;
+- `riepilogo_scarti.txt`: quante cellule si scartano e perché, in totale e per gruppo;
+- `qc/`: le immagini con i contorni colorati per motivo, per controllare a occhio.
 
 Dettagli sulla macro in `Macros/README.md`, sui file prodotti in `results/README.md`.
 

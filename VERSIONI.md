@@ -48,3 +48,16 @@ Cosa cambia:
 - calcola i descrittori anche per le cellule sul bordo;
 - esclude il bastoncino con una maschera fissa (`Macros/fiber_mask.png`, ottenuta da `Macros/make_fiber_mask.py` come mediana delle immagini 1–49);
 - la spiegazione degli scarti va in `roadmap/Criteri_di_esclusione.md`.
+
+## Dopo la v2: due metodi di analisi a confronto
+
+Sulle cellule buone del training abbiamo costruito le regole per riconoscere i gruppi in due modi, tenuti uno accanto all'altro in `analisi/` (vedi `analisi/README.md`):
+
+- **metodo dei range** (`analisi/range/`), proposto dal gruppo: per ogni gruppo 3 descrittori più l'Area, ciascuno con un intervallo. Rispetto alla prima versione dello script: niente `Area_rel` (usava le etichette e cancellava la dimensione), niente descrittori ridondanti, ampiezza degli intervalli scelta sul training invece del P25–P75 fisso, Area sempre presente, regola per le cellule che rientrano in più gruppi;
+- **regressione logistica** (`analisi/logistica/`): un punteggio per gruppo, somma pesata di tutti i descrittori. Classifica molto meglio e resta spiegabile con una tabella di pesi.
+
+Se alla fine ne terremo uno solo, l'altro si cancella: resterà recuperabile da questa versione.
+
+## Etichette su GitHub
+
+Le etichette `v1` (commit `804cdaa`) e `v2` (commit `3d0495f`) si creano dalla pagina del repository: *Releases* → *Draft a new release* → *Choose a tag*, si scrive il nome (`v1` o `v2`), si sceglie come *Target* il commit indicato e si pubblica.

@@ -11,6 +11,7 @@ Progetto di Image Processing (laurea magistrale): riconoscimento dei tipi di glo
 - **Rifare tutto da zero:** le sezioni *Installazione* e *Far girare la macro di training* qui sotto.
 - **Cosa fa la macro:** `Macros/README.md`. **Come leggere i risultati:** `results/README.md`.
 - **Perché alcune cellule si scartano:** `roadmap/Criteri_di_esclusione.md`.
+- **Come si passa dai descrittori ai gruppi, in due modi a confronto:** `analisi/README.md`.
 
 ## Team
 
@@ -38,6 +39,10 @@ Imaging_RedBloodCells/
 │   ├── make_fiber_mask.py    come è stata ottenuta la maschera (non serve lanciarlo)
 │   ├── macro_segmentation.txt  macro di partenza del corso, tenuta solo come riferimento
 │   └── README.md             cosa fa la macro, passo per passo
+├── analisi/                  dai descrittori ai gruppi, in due modi (vedi analisi/README.md)
+│   ├── README.md             confronto tra i due metodi
+│   ├── range/                metodo dei range: script, METODO.md, risultati_training/
+│   └── logistica/            regressione logistica: script, METODO.md, risultati_training/
 ├── results/
 │   ├── README.md             come leggere i file dei risultati
 │   ├── train/                risultati della macro sulle immagini di training
@@ -53,7 +58,8 @@ Imaging_RedBloodCells/
 
 - **Python 3**, senza librerie esterne. Su Mac, se `python3` non c'è, il Terminale propone di installare gli strumenti per sviluppatori.
 - **ImageJ** o **Fiji** aggiornato (Help > Update ImageJ).
-- Solo per rifare la maschera del bastoncino, cosa che non serve: le librerie Python `numpy`, `scipy` e `Pillow`.
+- Per gli script di `analisi/`: le librerie Python `pandas`, `numpy` e `matplotlib` (`pip install pandas numpy matplotlib`).
+- Solo per rifare la maschera del bastoncino, cosa che non serve: anche `scipy` e `Pillow`.
 - Il **dataset Chula-RBC-12** (circa 180 MB), che non è nel repository.
 
 ## Installazione
@@ -132,7 +138,7 @@ Dettagli sulla macro in `Macros/README.md`, sui file prodotti in `results/README
 
 ### Prossimi passi
 
-Scelta dei descrittori per ogni gruppo, criteri di selezione e applicazione al test: vedi `roadmap/Piano_di_lavoro.md`.
+Con `results/train/cells_good.csv` si costruiscono le regole per riconoscere i gruppi, in due modi a confronto: vedi `analisi/README.md`. Poi la macro di test e l'applicazione delle regole al test: vedi `roadmap/Piano_di_lavoro.md`.
 
 ## Classi di Chula-RBC-12
 

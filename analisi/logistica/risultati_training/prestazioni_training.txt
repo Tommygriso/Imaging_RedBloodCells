@@ -1,0 +1,41 @@
+PRESTAZIONI DELLA REGRESSIONE LOGISTICA (soglia per l'ignota 0.40)
+
+training: modello costruito e provato sulle stesse cellule (ottimistico);
+vetrini nuovi: modello costruito su 4/5 dei vetrini di training e provato sul restante 1/5,
+a turno (5 volte), con tutto il metodo rifatto ogni volta: e' la stima di cosa aspettarsi dal test.
+
+                                  --- training ---     --- vetrini nuovi ---
+Gruppo             cellule  efficienza     purezza   efficienza      purezza
+0 Normale             4129       36.1%       92.6%        41.7%        88.3%
+1 Macrocita            507       90.1%       61.2%        89.9%        57.7%
+2 Microcita            314       78.3%       40.0%        76.8%        36.1%
+3 Sferocita           2419       84.5%       91.1%        81.6%        88.1%
+4 Bersaglio           1690       56.5%       84.9%        57.0%        79.9%
+5 Stomatocita         1411       69.9%       60.0%        67.6%        56.6%
+6 Ovalocita           1469       64.9%       82.0%        63.9%        75.7%
+7 Dacriocita           220       83.2%       60.2%        79.5%        56.1%
+8 Burr cell            534       77.0%       75.0%        68.9%        66.3%
+9 Schistocita          574       71.4%       63.6%        66.0%        60.5%
+11 Ipocromia           714       72.7%       56.3%        70.0%        51.7%
+12 Ellittocita         765       89.4%       79.8%        84.2%        74.5%
+Media                            72.8%       70.5%        70.6%        65.9%
+F1 medio                                     0.693                     0.661
+
+Ignote: 15.8% sul training, 11.1% sui vetrini nuovi.
+
+MATRICE DI MIGRAZIONE SUL TRAINING (righe = gruppo vero, colonne = gruppo assegnato, -1 = ignota)
+
+assegnato         0    1    2     3    4    5    6    7    8    9    11   12   -1 
+vero                                                                              
+0 Normale       1491  125  209   149   50  430   82   20   65   41  166    1  1300
+1 Macrocita        1  457    0     0    4    6    1    0    0    0    4    0    34
+2 Microcita        2    0  246    13    0    1    0    0    1   17    4    0    30
+3 Sferocita       27    9   80  2044   17    1   15    3   19   60    0    1   143
+4 Bersaglio       22   98   21     4  955  168    7   31   16   59   89    1   219
+5 Stomatocita     31   18    4     5   53  986   11    7    2    1   88    0   205
+6 Ovalocita       12   35    5    14    9    7  953    8    9   28   33  165   191
+7 Dacriocita       1    0    0     0    3    0    7  183    1   14    3    0     8
+8 Burr cell        6    2    4     4    4    0   10    3  411   10   13    0    67
+9 Schistocita      7    0   41    11    7    0   10   34   14  410    3    4    33
+11 Ipocromia      11    2    5     0   23   44    1    8    9    1  519    1    90
+12 Ellittocita     0    1    0     0    0    0   65    7    1    4    0  684     3

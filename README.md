@@ -13,6 +13,25 @@ Progetto di Image Processing (laurea magistrale): riconoscimento dei tipi di glo
 - **Perché alcune cellule si scartano:** `roadmap/Criteri_di_esclusione.md`.
 - **Come si passa dai descrittori ai gruppi, in due modi a confronto:** `analisi/README.md`.
 
+## Cosa c'è già nel repository
+
+**I risultati sono già inclusi**: per guardarli, fare grafici o far girare gli script di `analisi/` non serve scaricare il dataset né far girare la macro.
+
+- `results/train/`: i risultati della macro di training sulle 449 immagini di training (`cells_good.csv`, `cells_discarded.csv`, `cells_all.csv`, `labels.csv`, `summary.csv`, `riepilogo_scarti.txt`);
+- `analisi/range/risultati_training/` e `analisi/logistica/risultati_training/`: tabelle, grafici e regole dei due metodi;
+- codice, macro, maschera del bastoncino e documenti.
+
+**Non sono nel repository**, perché pesano troppo o si rigenerano:
+
+| Cosa | Come si ottiene |
+| --- | --- |
+| le immagini del dataset di Chula (180 MB) | si scaricano dal loro GitHub (vedi *Installazione*) |
+| la cartella `split/` (immagini divise in training e test) | `python3 split_dataset.py`, pochi secondi |
+| le immagini di controllo `qc/` | facendo girare la macro (circa mezz'ora); quelle della v1 sono allegate alla release `v1` |
+| i risultati vecchi (`results/Old results/`) | dalle etichette delle versioni precedenti (vedi `VERSIONI.md`) |
+
+**Far girare la macro serve solo** per vedere le immagini di controllo, se si cambia qualcosa nella macro, o per il test (dove servono dataset e `split/`).
+
 ## Team
 
 Michele, Rebecca, Anna, Caterina, Tommaso, Sofia, Lisa, Lorenzo, Ivan, Mila.

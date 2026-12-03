@@ -11,7 +11,7 @@ Ogni cartella contiene lo script, un `METODO.md` che spiega come funziona e la c
 
 ## Come si lanciano
 
-Dalla cartella principale del progetto, dopo aver fatto girare la macro di training:
+Dalla cartella principale del progetto. Gli script leggono `results/train/cells_good.csv`, che è già nel repository: non serve far girare la macro.
 
 ```
 python3 analisi/range/estrai_range_descrittori.py

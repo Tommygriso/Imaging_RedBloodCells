@@ -35,7 +35,7 @@
 #   - Convexity tagliata a 1 (i valori appena sopra 1 sono un effetto del
 #     perimetro di ImageJ); AUC calcolata senza scikit-learn.
 #
-#  Richiede: Python 3 con pandas, numpy e matplotlib.
+#  Richiede: Python 3 con pandas e numpy.
 #  Uso:      python3 analisi/range/estrai_range_descrittori.py
 #            (opzioni: --input percorso/cells_good.csv  --out cartella)
 #  Il metodo e' spiegato in analisi/range/METODO.md.
@@ -45,18 +45,11 @@
 #     prestazioni_training.txt                    efficienza e purezza per gruppo, sul
 #                                                 training e su vetrini mai visti, e
 #                                                 matrice di migrazione sul training
-#     piani_2d_per_gruppo.png                     1° x 2° descrittore di ogni gruppo
-#     impronta_mediane_classi.png                 mediane per gruppo (z-score)
-#     matrice_migrazione_training.png             dove finiscono le cellule di ogni gruppo
 # =====================================================================
 
 import argparse
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from matplotlib.colors import LinearSegmentedColormap
 import numpy as np
 import pandas as pd
 
@@ -81,9 +74,6 @@ ALWAYS_AREA = True  # aggiunge sempre l'Area se non e' gia' tra i descrittori sc
 RHO_MAX = 0.8       # correlazione massima ammessa tra i descrittori di un gruppo
 WIDTHS = [(25, 75), (10, 90), (5, 95), (2.5, 97.5), (1, 99)]   # ampiezze provate
 
-# colori (palette validata per daltonici): gruppo, vicino, altri
-C_GROUP, C_NEIGH, C_OTHER = "#257de0", "#f47230", "#b4b4b4"
-INK, INK2 = "#191919", "#666666"
 
 
 def auc_sep(y, x):
@@ -300,96 +290,6 @@ def main():
           "MATRICE DI MIGRAZIONE SUL TRAINING (righe = gruppo vero, colonne = gruppo assegnato, -1 = ignota)", "",
           mig.rename(index=lambda c: f"{c} {CLASS_NAMES[c]}").to_string()]
     (out / "prestazioni_training.txt").write_text("\n".join(t) + "\n", encoding="utf-8")
-
-    # 5) grafici
-    plt.rcParams.update({"font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": INK,
-                         "xtick.color": INK2, "ytick.color": INK2, "axes.titlecolor": INK})
-
-    # 5a) piano 1° x 2° descrittore per ogni gruppo
-    fig, axes = plt.subplots(3, 4, figsize=(17, 12.5))
-    rs = np.random.RandomState(42)
-    for ax, c in zip(axes.flat, VALID_CLASSES):
-        (dx, *_), (dy, *_) = choice[c]["desc"][0], choice[c]["desc"][1]
-        nb = choice[c]["neighbour"]
-        others = sub[~sub["class"].isin([c, nb])]
-        oth = others.iloc[rs.choice(len(others), min(1500, len(others)), replace=False)]
-        ax.scatter(oth[dx], oth[dy], s=4, color=C_OTHER, alpha=0.35, lw=0, label="altri gruppi")
-        for cc, col, lab in [(nb, C_NEIGH, f"{nb} {CLASS_NAMES[nb]} (vicino)"), (c, C_GROUP, f"{c} {CLASS_NAMES[c]}")]:
-            cd = sub[sub["class"] == cc]
-            smp = cd.iloc[rs.choice(len(cd), min(400, len(cd)), replace=False)]
-            ax.scatter(smp[dx], smp[dy], s=7, color=col, alpha=0.45, lw=0, label=lab)
-        # rettangolo della regola del gruppo sui due descrittori
-        (_, xlo, *_, xhi), (_, ylo, *_, yhi) = rng[c][0], rng[c][1]
-        ax.add_patch(plt.Rectangle((xlo, ylo), xhi - xlo, yhi - ylo, fill=False,
-                                   edgecolor=C_GROUP, lw=2))
-        xs = sub[dx].quantile([0.005, 0.995]); ys = sub[dy].quantile([0.005, 0.995])
-        padx = (xs.iloc[1] - xs.iloc[0]) * 0.05; pady = (ys.iloc[1] - ys.iloc[0]) * 0.05
-        ax.set_xlim(min(xs.iloc[0], xlo) - padx, max(xs.iloc[1], xhi) + padx)
-        ax.set_ylim(min(ys.iloc[0], ylo) - pady, max(ys.iloc[1], yhi) + pady)
-        ax.set_xlabel(dx); ax.set_ylabel(dy)
-        ax.set_title(f"{c} {CLASS_NAMES[c]}", fontsize=10.5, fontweight="bold", loc="left")
-        ax.grid(True, color="#e6e6e6", lw=0.6); ax.set_axisbelow(True)
-        for sp_ in ("top", "right"):
-            ax.spines[sp_].set_visible(False)
-        leg = ax.legend(loc="best", fontsize=7.5, markerscale=2.2, frameon=True, framealpha=0.9)
-        leg.get_frame().set_edgecolor("#dddddd")
-    fig.suptitle(f"Per ogni gruppo: 1° descrittore (asse x) e 2° descrittore (asse y). "
-                 f"Il rettangolo blu e' il range P{LO:g}-P{HI:g} del gruppo.",
-                 fontsize=11.5, color=INK, x=0.01, ha="left")
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
-    fig.savefig(out / "piani_2d_per_gruppo.png", dpi=150)
-    plt.close(fig)
-
-    # 5b) impronta: mediane per gruppo dei descrittori scelti, in z-score tra gruppi
-    used = []
-    for c in VALID_CLASSES:
-        for d, *_ in choice[c]["desc"]:
-            if d not in used:
-                used.append(d)
-    used = [d for d in CANDIDATE_DESCRIPTORS if d in used]
-    med = sub.groupby("class")[used].median().reindex(VALID_CLASSES)
-    z = (med - med.mean()) / med.std()
-    div = LinearSegmentedColormap.from_list("div", ["#1757ac", "#efefef", "#c93a3b"])
-    fig, ax = plt.subplots(figsize=(1.0 + 0.62 * len(used), 6.2))
-    im = ax.imshow(z.values, cmap=div, vmin=-2.5, vmax=2.5, aspect="auto")
-    ax.set_xticks(range(len(used))); ax.set_xticklabels(used, rotation=40, ha="right")
-    ax.set_yticks(range(len(VALID_CLASSES)))
-    ax.set_yticklabels([f"{c} {CLASS_NAMES[c]}" for c in VALID_CLASSES])
-    for i in range(z.shape[0]):
-        for j in range(z.shape[1]):
-            v = z.values[i, j]
-            ax.text(j, i, f"{v:+.1f}", ha="center", va="center", fontsize=7.5,
-                    color="white" if abs(v) > 1.5 else INK)
-    ax.set_title("Mediana di ogni gruppo rispetto agli altri gruppi (z-score), descrittori scelti",
-                 loc="left", fontsize=10.5)
-    cb = fig.colorbar(im, ax=ax, fraction=0.03, pad=0.02)
-    cb.set_label("sotto la media dei gruppi  <-  0  ->  sopra")
-    fig.tight_layout()
-    fig.savefig(out / "impronta_mediane_classi.png", dpi=150)
-    plt.close(fig)
-
-    # 5c) matrice di migrazione in percentuale della riga
-    pct = mig.div(mig.sum(axis=1), axis=0) * 100
-    seq = LinearSegmentedColormap.from_list("seq", ["#ffffff", "#cce3fd", "#519ced", "#1757ac", "#0e3d7e"])
-    fig, ax = plt.subplots(figsize=(11, 7.5))
-    im = ax.imshow(pct.values, cmap=seq, vmin=0, vmax=100, aspect="auto")
-    ax.set_xticks(range(len(labels)))
-    ax.set_xticklabels([f"{c} {CLASS_NAMES[c]}" for c in VALID_CLASSES] + ["ignota"], rotation=40, ha="right")
-    ax.set_yticks(range(len(VALID_CLASSES)))
-    ax.set_yticklabels([f"{c} {CLASS_NAMES[c]}" for c in VALID_CLASSES])
-    for i in range(pct.shape[0]):
-        for j in range(pct.shape[1]):
-            v = pct.values[i, j]
-            if v >= 0.5:
-                ax.text(j, i, f"{v:.0f}", ha="center", va="center", fontsize=7.5,
-                        color="white" if v > 55 else INK)
-    ax.set_xlabel("gruppo assegnato dalla regola"); ax.set_ylabel("gruppo vero (Chula)")
-    ax.set_title(f"Training: dove finiscono le cellule di ogni gruppo (% della riga, range P{LO:g}-P{HI:g})",
-                 loc="left", fontsize=10.5)
-    fig.colorbar(im, ax=ax, fraction=0.03, pad=0.02).set_label("% delle cellule del gruppo vero")
-    fig.tight_layout()
-    fig.savefig(out / "matrice_migrazione_training.png", dpi=150)
-    plt.close(fig)
 
     print(f"\nRisultati salvati in {out}")
 

@@ -23,7 +23,7 @@
 #  allontanano. Attenzione: tra descrittori molto correlati (per esempio
 #  StdDev e Roughness) il peso si divide, quindi vanno letti insieme.
 #
-#  Richiede: Python 3 con pandas, numpy e matplotlib.
+#  Richiede: Python 3 con pandas e numpy.
 #  Uso:      python3 analisi/logistica/regressione_logistica.py
 #            (opzioni: --input percorso/cells_good.csv  --out cartella)
 #  Output in analisi/logistica/risultati_training/:
@@ -34,18 +34,12 @@
 #     scelta_soglia.txt             confronto tra le soglie per l'"ignota"
 #     prestazioni_training.txt      efficienza e purezza per gruppo, sul training e
 #                                   su vetrini mai visti, e matrice di migrazione
-#     pesi_per_gruppo.png           i pesi in una mappa a colori
-#     matrice_migrazione_training.png
 # =====================================================================
 
 import argparse
 import json
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from matplotlib.colors import LinearSegmentedColormap
 import numpy as np
 import pandas as pd
 
@@ -70,7 +64,6 @@ LR = 0.05            # passo di apprendimento (Adam)
 THRESHOLDS = [0.0, 0.3, 0.4, 0.5, 0.6, 0.7]   # soglie provate per l'"ignota"
 TOP_K = 4            # descrittori mostrati per gruppo in descrittori_per_gruppo.txt
 
-INK, INK2 = "#191919", "#666666"
 
 
 # ---------------------------------------------------------------------
@@ -253,52 +246,6 @@ def main():
           "MATRICE DI MIGRAZIONE SUL TRAINING (righe = gruppo vero, colonne = gruppo assegnato, -1 = ignota)", "",
           mig.rename(index=lambda c: f"{c} {CLASS_NAMES[c]}").to_string()]
     (out / "prestazioni_training.txt").write_text("\n".join(t) + "\n", encoding="utf-8")
-
-    # 6) grafici
-    plt.rcParams.update({"font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": INK,
-                         "xtick.color": INK2, "ytick.color": INK2, "axes.titlecolor": INK})
-
-    div = LinearSegmentedColormap.from_list("div", ["#1757ac", "#efefef", "#c93a3b"])
-    vmax = float(np.ceil(np.abs(Wdf.values).max()))
-    fig, ax = plt.subplots(figsize=(15, 6.4))
-    im = ax.imshow(Wdf.values, cmap=div, vmin=-vmax, vmax=vmax, aspect="auto")
-    ax.set_xticks(range(len(DESCRIPTORS))); ax.set_xticklabels(DESCRIPTORS, rotation=45, ha="right")
-    ax.set_yticks(range(len(VALID_CLASSES))); ax.set_yticklabels(Wdf.index)
-    for i in range(Wdf.shape[0]):
-        for j in range(Wdf.shape[1]):
-            v = Wdf.values[i, j]
-            if abs(v) >= 0.5:
-                ax.text(j, i, f"{v:+.1f}", ha="center", va="center", fontsize=7,
-                        color="white" if abs(v) > 0.6 * vmax else INK)
-    ax.set_title("Pesi standardizzati della regressione logistica (numeri solo dove |peso| >= 0,5)",
-                 loc="left", fontsize=10.5)
-    cb = fig.colorbar(im, ax=ax, fraction=0.025, pad=0.01)
-    cb.set_label("allontana dal gruppo  <-  0  ->  spinge verso il gruppo")
-    fig.tight_layout()
-    fig.savefig(out / "pesi_per_gruppo.png", dpi=150)
-    plt.close(fig)
-
-    pct = mig.div(mig.sum(axis=1), axis=0) * 100
-    seq = LinearSegmentedColormap.from_list("seq", ["#ffffff", "#cce3fd", "#519ced", "#1757ac", "#0e3d7e"])
-    fig, ax = plt.subplots(figsize=(11, 7.5))
-    im = ax.imshow(pct.values, cmap=seq, vmin=0, vmax=100, aspect="auto")
-    ax.set_xticks(range(len(labels)))
-    ax.set_xticklabels([f"{c} {CLASS_NAMES[c]}" for c in VALID_CLASSES] + ["ignota"], rotation=40, ha="right")
-    ax.set_yticks(range(len(VALID_CLASSES)))
-    ax.set_yticklabels([f"{c} {CLASS_NAMES[c]}" for c in VALID_CLASSES])
-    for i in range(pct.shape[0]):
-        for j in range(pct.shape[1]):
-            v = pct.values[i, j]
-            if v >= 0.5:
-                ax.text(j, i, f"{v:.0f}", ha="center", va="center", fontsize=7.5,
-                        color="white" if v > 55 else INK)
-    ax.set_xlabel("gruppo assegnato dal modello"); ax.set_ylabel("gruppo vero (Chula)")
-    ax.set_title(f"Training: dove finiscono le cellule di ogni gruppo (% della riga, regressione logistica)",
-                 loc="left", fontsize=10.5)
-    fig.colorbar(im, ax=ax, fraction=0.03, pad=0.02).set_label("% delle cellule del gruppo vero")
-    fig.tight_layout()
-    fig.savefig(out / "matrice_migrazione_training.png", dpi=150)
-    plt.close(fig)
 
     print(f"\nRisultati salvati in {out}")
 

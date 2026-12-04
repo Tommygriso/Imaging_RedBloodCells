@@ -7,7 +7,9 @@ Questa cartella contiene due modi diversi di usare i descrittori delle cellule b
 | `range/` | **Metodo dei range** ("semplice"): per ogni gruppo 3 descrittori più l'Area, ciascuno con un intervallo | "gruppo 7 → FDm2 tra a e b, Area tra c e d, …" |
 | `logistica/` | **Regressione logistica**: per ogni gruppo un punteggio, somma pesata di tutti i descrittori | una tabella di pesi: quali descrittori spingono verso ogni gruppo |
 
-Ogni cartella contiene lo script, un `METODO.md` che spiega come funziona e la cartella `risultati_training/` con tabelle e grafici.
+Ogni cartella contiene lo script, un `METODO.md` che spiega come funziona e la cartella `risultati_training/` con tabelle e regole.
+
+**Attenzione:** efficienze, purezze e matrici di migrazione in `risultati_training/` (file `prestazioni_training.txt`) sono **stime sul training, solo per farsi un'idea** e confrontare i due metodi. Non sono i risultati del progetto: quelli verranno dall'applicazione delle regole al test. Gli script non producono grafici: quali fare è un punto aperto.
 
 ## Come si lanciano
 
@@ -18,9 +20,9 @@ python3 analisi/range/estrai_range_descrittori.py
 python3 analisi/logistica/regressione_logistica.py
 ```
 
-Su Windows: `py` al posto di `python3`. Servono pandas, numpy e matplotlib (`pip install pandas numpy matplotlib`). Ognuno impiega meno di un minuto.
+Su Windows: `py` al posto di `python3`. Servono pandas e numpy (`pip install pandas numpy`). Ognuno impiega meno di un minuto.
 
-## Confronto sul training
+## Confronto sul training (stima, non risultato finale)
 
 Entrambi gli script misurano efficienza e purezza di ogni gruppo anche **su vetrini mai visti**: le immagini di training sono divise in 5 parti, a blocchi di 5 immagini consecutive (un vetrino sta tutto in una parte); il metodo viene costruito su 4 parti e provato sulla quinta, a turno. È la stima più onesta di cosa aspettarsi dal test, senza toccare il test. Questi sono i numeri dei file `prestazioni_training.txt`, colonne "vetrini nuovi":
 

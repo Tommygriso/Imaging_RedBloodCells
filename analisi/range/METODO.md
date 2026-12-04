@@ -45,16 +45,15 @@ Lo script misura efficienza e purezza di ogni gruppo in due modi, scritti in `pr
 
 Il test vero si usa una volta sola, alla fine, con le regole ottenute su tutto il training senza ritoccarle.
 
-## File prodotti
+## File prodotti e a cosa servono
 
-| File | Contenuto |
-| --- | --- |
-| `descrittori_range_per_classe.txt` / `.csv` | per ogni gruppo: descrittori, ruolo, percentili, intervallo scelto e separazione. **Sono le regole da applicare al test** |
-| `scelta_ampiezza.txt` | confronto tra le ampiezze provate |
-| `prestazioni_training.txt` | efficienza e purezza per gruppo (training e vetrini mai visti) e matrice di migrazione |
-| `piani_2d_per_gruppo.png` | per ogni gruppo, il 1° descrittore contro il 2°, con il gruppo, il vicino e il rettangolo della regola |
-| `impronta_mediane_classi.png` | mediana di ogni gruppo rispetto agli altri, per i descrittori scelti |
-| `matrice_migrazione_training.png` | in che gruppo finiscono le cellule di ogni gruppo vero |
+| File | Contenuto | A cosa serve |
+| --- | --- | --- |
+| `descrittori_range_per_classe.txt` / `.csv` | per ogni gruppo: descrittori, ruolo, percentili, intervallo scelto e separazione | **sono le regole da applicare al test**; servono anche a spiegare quali descrittori identificano ogni gruppo |
+| `scelta_ampiezza.txt` | confronto tra le ampiezze provate | mostra perché è stata scelta quell'ampiezza degli intervalli |
+| `prestazioni_training.txt` | efficienza e purezza per gruppo (training e vetrini mai visti) e matrice di migrazione sul training | **solo per farsi un'idea** e confrontare i metodi: non sono i risultati del progetto. I risultati finali verranno dal test, con la matrice di migrazione completa (anche le colonne "non trovata" e "unita") |
+
+Lo script **non produce grafici**: quali grafici fare (per scegliere i descrittori e per il paper) è un punto ancora aperto, da decidere insieme (vedi `roadmap/Piano_di_lavoro.md`).
 
 ## Pregi e limiti
 

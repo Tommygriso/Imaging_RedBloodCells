@@ -15,10 +15,10 @@ Progetto di Image Processing (laurea magistrale): riconoscimento dei tipi di glo
 
 ## Cosa c'è già nel repository
 
-**I risultati sono già inclusi**: per guardarli, fare grafici o far girare gli script di `analisi/` non serve scaricare il dataset né far girare la macro.
+**I risultati sono già inclusi**: per guardarli, analizzarli o far girare gli script di `analisi/` non serve scaricare il dataset né far girare la macro.
 
 - `results/train/`: i risultati della macro di training sulle 449 immagini di training (`cells_good.csv`, `cells_discarded.csv`, `cells_all.csv`, `labels.csv`, `summary.csv`, `riepilogo_scarti.txt`);
-- `analisi/range/risultati_training/` e `analisi/logistica/risultati_training/`: tabelle, grafici e regole dei due metodi;
+- `analisi/range/risultati_training/` e `analisi/logistica/risultati_training/`: tabelle e regole dei due metodi;
 - codice, macro, maschera del bastoncino e documenti.
 
 **Non sono nel repository**, perché pesano troppo o si rigenerano:
@@ -77,7 +77,7 @@ Imaging_RedBloodCells/
 
 - **Python 3**, senza librerie esterne. Su Mac, se `python3` non c'è, il Terminale propone di installare gli strumenti per sviluppatori.
 - **ImageJ** o **Fiji** aggiornato (Help > Update ImageJ).
-- Per gli script di `analisi/`: le librerie Python `pandas`, `numpy` e `matplotlib` (`pip install pandas numpy matplotlib`).
+- Per gli script di `analisi/`: le librerie Python `pandas` e `numpy` (`pip install pandas numpy`).
 - Solo per rifare la maschera del bastoncino, cosa che non serve: anche `scipy` e `Pillow`.
 - Il **dataset Chula-RBC-12** (circa 180 MB), che non è nel repository.
 

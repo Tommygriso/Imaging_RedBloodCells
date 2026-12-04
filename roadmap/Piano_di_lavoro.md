@@ -76,7 +76,7 @@ Una tabella che indica, per ogni tipo di cellula, i descrittori più efficaci, e
 - [x] Rilanciare la macro aggiornata sulle immagini di training.
 - [x] Aggiornare i README (quello principale, `Macros/README.md` e `results/README.md`) con i nuovi file e le nuove colonne; nel README principale aggiungere il rimando a `VERSIONI.md`.
 - [x] Scrivere `roadmap/Criteri_di_esclusione.md`, richiamato dal README: perché nel training si escludono le cellule senza etichetta, di classe 10, unite, sul bordo, sul bastoncino e snapped; e perché nel test si escludono solo bordo e bastoncino, mentre unite e non trovate contano come errori.
-- [x] Valutare quali grafici fare con i dati di `cells_good.csv` del training: piani a due descrittori per gruppo, mediane per gruppo, pesi, matrici di migrazione (in `analisi/`).
+- [ ] Decidere quali grafici fare, per scegliere i descrittori e per il paper (punto aperto: per ora gli script di `analisi/` producono solo tabelle).
 - [x] Scegliere per ogni gruppo i descrittori che lo identificano meglio, in due modi: metodo dei range (`analisi/range/`) e regressione logistica (`analisi/logistica/`); ognuno ha un `METODO.md`.
 - [x] Calcolare gli intervalli dei descrittori scelti per ogni gruppo (percentili, ampiezza scelta sul training) e la regola per le cellule che rientrano in più gruppi (la più vicina alle mediane).
 - [x] Scrivere i criteri di selezione, del tipo "gruppo 7 → FDm2 tra x e y e Area tra z e k": `analisi/range/risultati_training/descrittori_range_per_classe.txt`.

@@ -2,7 +2,7 @@
 
 Per ogni gruppo si calcola un punteggio come somma pesata di **tutti** i descrittori. I punteggi dei 12 gruppi si trasformano in probabilità, e la cellula va al gruppo più probabile. Se nessun gruppo è abbastanza probabile, la cellula è ignota. Il risultato si legge come una tabella di pesi: per ogni gruppo, quali descrittori spingono verso quel gruppo e quali lo allontanano.
 
-- Script: `analisi/logistica/regressione_logistica.py` (serve solo pandas, numpy e matplotlib)
+- Script: `analisi/logistica/regressione_logistica.py` (servono solo pandas e numpy)
 - Risultati sul training: `analisi/logistica/risultati_training/`
 - Dati usati: `results/train/cells_good.csv`, cioè solo le cellule buone (vedi `roadmap/Criteri_di_esclusione.md`)
 
@@ -45,7 +45,7 @@ Il peso standardizzato w_c,d dice di quanto sale il punteggio del gruppo c se il
 - **negativo:** valori alti allontanano dal gruppo (per esempio Area per i microciti);
 - **vicino a 0:** il descrittore conta poco per quel gruppo.
 
-`descrittori_per_gruppo.txt` riporta per ogni gruppo i 4 descrittori con il peso più forte: è la risposta di questo metodo alla domanda "quali descrittori identificano ogni gruppo". La tabella completa è in `pesi_per_gruppo.csv`, e c'è anche una mappa a colori.
+`descrittori_per_gruppo.txt` riporta per ogni gruppo i 4 descrittori con il peso più forte: è la risposta di questo metodo alla domanda "quali descrittori identificano ogni gruppo". La tabella completa è in `pesi_per_gruppo.csv`.
 
 Attenzione: tra descrittori molto correlati (per esempio StdDev e Roughness, o Roundness e Compactness) il peso si divide in modo quasi arbitrario. Vanno letti insieme, non uno alla volta.
 
@@ -58,16 +58,17 @@ Come per il metodo dei range, in `prestazioni_training.txt`:
 
 Il test vero si usa una volta sola, alla fine, con il modello ottenuto su tutto il training: `modello_logistico.json` contiene medie, deviazioni standard, pesi, costanti e soglia, cioè tutto quello che serve per applicarlo.
 
-## File prodotti
+## File prodotti e a cosa servono
 
-| File | Contenuto |
-| --- | --- |
-| `modello_logistico.json` | il modello da applicare al test |
-| `descrittori_per_gruppo.txt` | per ogni gruppo i descrittori con i pesi più forti |
-| `pesi_per_gruppo.csv`, `pesi_per_gruppo.png` | tutti i pesi, in tabella e in mappa a colori |
-| `scelta_soglia.txt` | confronto tra le soglie per l'ignota |
-| `prestazioni_training.txt` | efficienza e purezza per gruppo (training e vetrini mai visti) e matrice di migrazione |
-| `matrice_migrazione_training.png` | in che gruppo finiscono le cellule di ogni gruppo vero |
+| File | Contenuto | A cosa serve |
+| --- | --- | --- |
+| `modello_logistico.json` | medie, deviazioni standard, pesi, costanti e soglia | **è il modello da applicare al test** |
+| `descrittori_per_gruppo.txt` | per ogni gruppo i descrittori con i pesi più forti | spiega quali descrittori identificano ogni gruppo |
+| `pesi_per_gruppo.csv` | tutti i pesi, gruppo per descrittore | la tabella completa dietro al file precedente |
+| `scelta_soglia.txt` | confronto tra le soglie per l'ignota | mostra perché è stata scelta quella soglia |
+| `prestazioni_training.txt` | efficienza e purezza per gruppo (training e vetrini mai visti) e matrice di migrazione sul training | **solo per farsi un'idea** e confrontare i metodi: non sono i risultati del progetto. I risultati finali verranno dal test, con la matrice di migrazione completa (anche le colonne "non trovata" e "unita") |
+
+Lo script **non produce grafici**: quali grafici fare (per scegliere i descrittori e per il paper) è un punto ancora aperto, da decidere insieme (vedi `roadmap/Piano_di_lavoro.md`).
 
 ## Pregi e limiti
 

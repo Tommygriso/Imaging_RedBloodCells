@@ -83,11 +83,29 @@ Nel training scartiamo tutto ciò che renderebbe incerti la classe o i descritto
 | Motivo | Training | Test |
 | --- | --- | --- |
 | senza etichetta | scartata | esclusa: non si può giudicare |
-| classe 10 | scartata | entra nella valutazione: dovrebbe risultare "ignota" |
+| classe 10 | scartata | entra nella valutazione come controllo: dovrebbe risultare "ignota" |
 | unite | scartata | conta come errore della segmentazione ("unita") |
 | bordo | scartata | esclusa: la cellula è tagliata dall'inquadratura, non è un errore della pipeline |
 | bastoncino | scartata | esclusa: è un difetto dello strumento, non un errore della pipeline |
-| snapped | scartata | da decidere prima del test, per esempio contarla come trovata o come non trovata |
+| snapped | scartata | contata come trovata (vedi sotto) |
 | non trovata (solo etichette) | – | conta come errore della segmentazione ("non trovata") |
 
 Così le efficienze del test tengono conto di tutti gli errori della pipeline, e non solo di quelli sulle cellule facili.
+
+## Regole della fase di test
+
+Questi criteri valgono **per la fase di test** e sono stati fissati il 5/12/2026, prima di applicare il modello al test. Non si cambiano dopo aver visto i risultati. Il metodo scelto è la regressione logistica (`analisi/logistica/`).
+
+1. **Etichette snapped: contate come trovate.** Un'etichetta snapped cade 1–5 pixel fuori dal contorno, quasi sempre perché l'ematologo ha cliccato sul bordo della cellula; la segmentazione ha comunque trovato un oggetto lì. Quindi non è un errore di segmentazione: l'oggetto collegato viene classificato come le altre cellule trovate. Se l'oggetto è un frammento (succede con le cellule pallide), con ogni probabilità viene classificato male, e l'errore compare come errore di identificazione. Nel training invece le snapped si scartano per un altro motivo: lì servono descrittori sicuri per costruire le regole.
+2. **Classe 10: controllo.** Le cellule di classe 10 ("uncategorised") non hanno un gruppo giusto, quindi non entrano nelle efficienze dei 12 gruppi. Si conta quante finiscono tra le ignote: più sono, meglio il modello riconosce ciò che non somiglia a nessun gruppo. Se vengono assegnate a un gruppo, contano come errori nella purezza di quel gruppo. Poiché il modello è costruito sui 12 gruppi e tende ad assegnare ogni cellula al più simile, è normale che molte vengano assegnate a qualche gruppo.
+3. **Soglia per l'ignota: 0,4, uguale per tutti i gruppi.** Il modello dà a ogni cellula una probabilità per ciascun gruppo e la assegna al più probabile. Se la probabilità più alta è sotto 0,4, la cellula è ignota. La soglia è stata scelta sul training ed è salvata in `analisi/logistica/risultati_training/modello_logistico.json`.
+4. **Segmentazione: quella della v2, senza la correzione delle cellule pallide.** La correzione è stata provata (ogni pezzo di anello chiuso e riempito da solo), ma migliora i risultati di circa mezzo punto: non vale la complessità in più. Le cellule pallide perse restano un limite noto, da citare nel paper.
+
+Riassunto di come si conta ogni etichetta di Chula del test (gruppi 0–12):
+
+| Esito | Come si conta |
+| --- | --- |
+| la sua cellula tocca il bordo o il bastoncino | esclusa dal conteggio |
+| non cade in nessuna cellula, nemmeno entro 5 px | **non trovata** (errore di segmentazione) |
+| la sua cellula contiene altre etichette | **unita** (errore di segmentazione) |
+| altrimenti, snapped comprese | **trovata**: la cellula viene classificata dal modello (gruppo giusto, gruppo sbagliato o ignota) |

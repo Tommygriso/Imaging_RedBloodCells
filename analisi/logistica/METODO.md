@@ -68,7 +68,7 @@ Il test vero si usa una volta sola, alla fine, con il modello ottenuto su tutto 
 | `scelta_soglia.txt` | confronto tra le soglie per l'ignota | mostra perché è stata scelta quella soglia |
 | `prestazioni_training.txt` | efficienza e purezza per gruppo (training e vetrini mai visti) e matrice di migrazione sul training | **solo per farsi un'idea**: non sono i risultati del progetto. I risultati finali verranno dal test, con la matrice di migrazione completa (anche le colonne "non trovata" e "unita") |
 
-Lo script **non produce grafici**: quali grafici fare (per scegliere i descrittori e per il paper) è un punto ancora aperto, da decidere insieme (vedi `roadmap/Piano_di_lavoro.md`).
+Lo script sul training **non produce grafici**. I grafici dei risultati sul test li disegna `grafici_test.py` (vedi la sezione "Valutazione sul test" e `GRAFICI.md`).
 
 ## Valutazione sul test (`valuta_test.py`)
 
@@ -89,6 +89,8 @@ Si lancia dalla cartella principale con `python3 analisi/logistica/valuta_test.p
 | `riepilogo_test.txt` | tutto quanto sopra in forma leggibile, più il controllo sulla classe 10 (quante finiscono tra le ignote) e sulle probabilità (quella media delle assegnazioni corrette e di quelle sbagliate) |
 
 **Questi sono i risultati del progetto.** Il test si usa una volta sola: dopo aver visto i risultati non si ritocca il modello.
+
+I grafici dei risultati si disegnano con `python3 analisi/logistica/grafici_test.py` (serve anche matplotlib) e vanno in `risultati_test/grafici/`: matrice di migrazione, efficienza totale e purezza per gruppo, motivi degli errori per gruppo, descrittori responsabili della confusione principale di ogni gruppo. Come leggerli: `GRAFICI.md`.
 
 ## Pregi e limiti
 

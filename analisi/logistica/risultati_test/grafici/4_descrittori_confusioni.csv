@@ -1,0 +1,13 @@
+gruppo_vero,assegnato_al_posto,cellule,percento_del_gruppo,contributi (+ verso il gruppo sbagliato)
+Normale,Stomatocita,147,9.67741935483871,"StdDev / Roughness +2.78, CenterRatio -1.44, Uniformity / Entropy +0.99, Mean -0.90, Skew +0.52"
+Macrocita,Stomatocita,5,2.9940119760479043,"StdDev / Roughness +3.14, Area +2.54, CenterRatio -1.38, Uniformity / Entropy +0.49, Mean -0.49"
+Microcita,Normale,5,4.464285714285714,"Area +2.35, Uniformity / Entropy +0.51, Solidity +0.28, StdDev / Roughness +0.14, FDp8 +0.13"
+Sferocita,Normale,45,5.50122249388753,"CenterRatio +3.87, Mean +1.67, Area +1.02, StdDev / Roughness -0.65, Skew -0.26"
+Bersaglio,Stomatocita,171,26.146788990825687,"CenterRatio +1.14, Skew +1.00, Mean +0.85, Allungamento (5 descr.) +0.71, Formfactor -0.37"
+Stomatocita,Bersaglio,38,8.463251670378618,"CenterRatio +1.22, Skew +0.81, Allungamento (5 descr.) +0.37, FDp8 +0.26, Mean +0.18"
+Ovalocita,Ellittocita,55,10.95617529880478,"Allungamento (5 descr.) +1.34, Formfactor +0.49, Skew +0.26, FDp3 +0.25, Uniformity / Entropy +0.20"
+Dacriocita,Schistocita,5,6.666666666666667,"Area +2.32, FDp5 +1.08, Allungamento (5 descr.) +0.75, Formfactor +0.64, Solidity +0.64"
+Burr cell,Sferocita,8,4.232804232804233,"CenterRatio +2.12, Formfactor +2.11, Mean +1.35, Solidity +0.87, Area +0.44"
+Schistocita,Microcita,15,6.696428571428571,"Formfactor +3.07, Convexity -2.32, Allungamento (5 descr.) +1.60, FDm4 +0.94, FDp8 +0.81"
+Ipocromia,Stomatocita,15,5.88235294117647,"Mean +2.98, CenterRatio -2.94, Skew +1.59, StdDev / Roughness +1.47, FDm8 +0.17"
+Ellittocita,Ovalocita,89,31.448763250883395,"Allungamento (5 descr.) +1.63, Skew +0.89, StdDev / Roughness +0.79, Formfactor +0.70, Uniformity / Entropy -0.69"

@@ -2,7 +2,7 @@
 
 Il metodo scelto per riconoscere il gruppo di Chula dai descrittori delle cellule buone (`results/train/cells_good.csv`) è la **regressione logistica**: per ogni gruppo un punteggio, somma pesata di tutti i descrittori, trasformato in una probabilità. È in `logistica/`, con lo script, un `METODO.md` che spiega come funziona e la cartella `risultati_training/` con le tabelle e il modello da applicare al test.
 
-**Attenzione:** efficienze, purezze e matrice di migrazione in `logistica/risultati_training/prestazioni_training.txt` sono **stime sul training, solo per farsi un'idea**. Non sono i risultati del progetto: quelli verranno dall'applicazione del modello al test, con le regole scritte in `roadmap/Criteri_di_esclusione.md` (sezione "Regole della fase di test"). Lo script non produce grafici: quali fare è un punto aperto.
+**Attenzione:** efficienze, purezze e matrice di migrazione in `logistica/risultati_training/prestazioni_training.txt` sono **stime sul training, solo per farsi un'idea**. Non sono i risultati del progetto: quelli vengono dall'applicazione del modello al test, con le regole scritte in `roadmap/Criteri_di_esclusione.md` (sezione "Regole della fase di test"), e sono in `logistica/risultati_test/`.
 
 ## Come si lancia
 
@@ -11,9 +11,10 @@ Dalla cartella principale del progetto. Lo script legge `results/train/cells_goo
 ```
 python3 analisi/logistica/regressione_logistica.py     # costruisce il modello sul training
 python3 analisi/logistica/valuta_test.py               # lo applica al test (results/test)
+python3 analisi/logistica/grafici_test.py              # disegna i grafici dei risultati sul test
 ```
 
-Su Windows: `py` al posto di `python3`. Servono pandas e numpy (`pip install pandas numpy`). Ognuno impiega meno di un minuto. Il secondo script è spiegato in `logistica/METODO.md`, sezione "Valutazione sul test".
+Su Windows: `py` al posto di `python3`. Servono pandas e numpy (`pip install pandas numpy`), e matplotlib per i grafici. Ognuno impiega meno di un minuto. Il secondo script è spiegato in `logistica/METODO.md`, sezione "Valutazione sul test".
 
 ## Risultati sul test
 
@@ -33,6 +34,8 @@ Il modello costruito sul training è stato applicato una volta sola alle 172 imm
 
 Le stime sui vetrini mai visti del training (efficienza di identificazione 71%, purezza 66%) erano vicine a questi risultati.
 
+I quattro grafici dei risultati (matrice di migrazione, efficienza e purezza per gruppo, motivi degli errori, descrittori responsabili delle confusioni) sono in `logistica/risultati_test/grafici/`; come leggerli è spiegato in `logistica/GRAFICI.md`.
+
 ## Prossimo passo
 
-Decidere quali grafici fare per il paper (vedi `roadmap/Piano_di_lavoro.md`).
+Pubblicare su GitHub (vedi `roadmap/Piano_di_lavoro.md`).

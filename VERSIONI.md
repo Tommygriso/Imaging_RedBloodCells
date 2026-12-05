@@ -64,7 +64,8 @@ Dal commit con l'etichetta `prima-del-lavoro-autonomo` (uguale al `main` su GitH
 
 - **metodo scelto: regressione logistica.** Il metodo dei range è stato tolto (cartella `analisi/range/`); si recupera dall'etichetta `prima-del-lavoro-autonomo`;
 - **regole della fase di test fissate prima di applicare il modello** (`roadmap/Criteri_di_esclusione.md`): snapped contate come trovate, classe 10 come controllo, soglia per l'ignota 0,4, segmentazione della v2 senza la correzione delle cellule pallide. La correzione è stata provata: recupera circa un terzo delle cellule pallide perse, ma migliora i risultati di circa mezzo punto;
-- **test**: la macro di training è stata fatta girare sulle 172 immagini di test (`results/test`) e il modello è stato applicato una volta sola con `analisi/logistica/valuta_test.py`. Medie sui 12 gruppi: efficienza di segmentazione 99,1%, di identificazione 65,1%, totale 64,6%, purezza 65,0% (dettaglio in `analisi/logistica/risultati_test/`).
+- **test**: la macro di training è stata fatta girare sulle 172 immagini di test (`results/test`) e il modello è stato applicato una volta sola con `analisi/logistica/valuta_test.py`. Medie sui 12 gruppi: efficienza di segmentazione 99,1%, di identificazione 65,1%, totale 64,6%, purezza 65,0% (dettaglio in `analisi/logistica/risultati_test/`);
+- **grafici dei risultati sul test** (`analisi/logistica/grafici_test.py`, spiegati in `analisi/logistica/GRAFICI.md`): matrice di migrazione, efficienza e purezza per gruppo, motivi degli errori e descrittori responsabili delle confusioni.
 
 ## Etichette su GitHub
 

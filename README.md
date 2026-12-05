@@ -77,7 +77,7 @@ Imaging_RedBloodCells/
 
 - **Python 3**, senza librerie esterne. Su Mac, se `python3` non c'è, il Terminale propone di installare gli strumenti per sviluppatori.
 - **ImageJ** o **Fiji** aggiornato (Help > Update ImageJ).
-- Per gli script di `analisi/`: le librerie Python `pandas` e `numpy` (`pip install pandas numpy`).
+- Per gli script di `analisi/`: le librerie Python `pandas` e `numpy` (`pip install pandas numpy`), e `matplotlib` per i grafici.
 - Solo per rifare la maschera del bastoncino, cosa che non serve: anche `scipy` e `Pillow`.
 - Il **dataset Chula-RBC-12** (circa 180 MB), che non è nel repository.
 

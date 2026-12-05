@@ -4,15 +4,42 @@ Progetto di Image Processing (laurea magistrale): riconoscimento dei tipi di glo
 
 **Obiettivo:** individuare quali descrittori di dimensione, forma, Fourier e texture distinguono ciascun tipo di globulo rosso, e valutare quanto bene la nostra pipeline li riconosce (segmentazione in ImageJ, poi regressione logistica sui descrittori), usando come verità le etichette dell'ematologo del dataset.
 
-## Da dove partire
+## Percorso: riprodurre il progetto passo per passo
 
-- **Risultati finali sul test:** `analisi/README.md` (riassunto) e `analisi/logistica/GRAFICI.md` (come leggere i grafici).
-- **Fasi del progetto e cosa resta da fare:** `roadmap/Piano_di_lavoro.md`.
-- **Storia delle versioni**, cosa è cambiato e perché: `VERSIONI.md`.
-- **Cosa fa la macro:** `Macros/README.md`. **Come leggere i file che produce:** `results/README.md`.
-- **Quali cellule si escludono, nel training e nel test, e perché:** `roadmap/Criteri_di_esclusione.md`.
-- **Come si passa dai descrittori ai gruppi (regressione logistica):** `analisi/README.md` e `analisi/logistica/METODO.md`.
-- **Rifare tutto da zero:** le sezioni *Installazione* e *Far girare la macro* qui sotto, poi gli script di `analisi/README.md`.
+**Solo i risultati?** Sono già nel repository: leggi `analisi/README.md` (riassunto e conclusioni) e `analisi/logistica/GRAFICI.md` (come leggere i grafici in `analisi/logistica/risultati_test/grafici/`). Non serve lanciare niente.
+
+**Per rifare tutto**, nell'ordine:
+
+1. **Capire il progetto.**
+    - Leggi `roadmap/Piano_di_lavoro.md`: obiettivo, fasi, come si valuta e le decisioni prese.
+    - Leggi `VERSIONI.md`: come ci si è arrivati, versione per versione, e le strade provate e scartate.
+2. **Preparare.** Scarica il progetto e il dataset di Chula: sezione *Installazione* qui sotto.
+3. **Dividere le immagini in training e test.**
+    - Lancia `python3 split_dataset.py` (dettagli e opzioni nella sezione *Installazione*, punto 3).
+    - Guarda `split/report.txt`: 449 immagini di training e 172 di test, ogni classe tra il 73% e il 76% nel training.
+4. **Capire la macro prima di lanciarla.**
+    - `Macros/README.md`: cosa fa, passo per passo, e come calcola ogni descrittore.
+    - `roadmap/Descrittori_globuli_rossi.md`: perché proprio quei descrittori (ipotesi di partenza).
+    - `roadmap/Criteri_di_esclusione.md`, fino a "Un limite che resta": quali cellule si scartano nel training e perché.
+5. **Far girare la macro sul training.**
+    - Lancia `Macros/rbc_training.ijm` in Fiji con le cartelle di `split/train`, risultati in `results/train`: sezione *Far girare la macro* qui sotto (circa mezz'ora).
+    - Guarda `results/train/riepilogo_scarti.txt` (quante cellule si scartano e perché) e le immagini in `results/train/qc/`.
+    - Come leggere ogni file e ogni colonna: `results/README.md`.
+6. **Far girare la stessa macro sul test.** Uguale al passo 5, con le cartelle di `split/test` e risultati in `results/test` (10–15 minuti).
+7. **Costruire il modello sul training.**
+    - Leggi `analisi/logistica/METODO.md`: come funziona la regressione logistica e come si sceglie la soglia per l'ignota.
+    - Lancia `python3 analisi/logistica/regressione_logistica.py` (circa un minuto).
+    - Guarda in `analisi/logistica/risultati_training/`: `descrittori_per_gruppo.txt` (quali descrittori identificano ogni gruppo), `scelta_soglia.txt` (perché 0,4), `prestazioni_training.txt` (solo una stima).
+8. **Applicare il modello al test.**
+    - Leggi `roadmap/Criteri_di_esclusione.md`, sezione "Regole della fase di test": come si conta ogni etichetta, regole fissate prima di guardare il test.
+    - Lancia `python3 analisi/logistica/valuta_test.py`.
+    - Guarda `analisi/logistica/risultati_test/riepilogo_test.txt`: efficienze, purezza, matrice di migrazione, controllo sulla classe 10. Cosa contiene ogni file: `METODO.md`, sezione "Valutazione sul test".
+9. **Disegnare i grafici.**
+    - Lancia `python3 analisi/logistica/grafici_test.py`.
+    - Guarda `analisi/logistica/risultati_test/grafici/` e leggi `analisi/logistica/GRAFICI.md` per capirli.
+10. **Conclusioni.** `analisi/README.md`: riassunto dei risultati e descrittori più forti per gruppo.
+
+I passi 5 e 6 si possono saltare: i loro risultati sono già nel repository, e i passi 7–9 danno esattamente i risultati salvati. Se invece si rifà girare la macro, con un'altra versione di ImageJ qualche cellula può cambiare di poco, e i passi 7–9 vanno rifatti. Su Windows, negli script, `py` al posto di `python3`.
 
 ## Cosa c'è già nel repository
 

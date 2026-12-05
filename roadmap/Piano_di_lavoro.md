@@ -63,7 +63,7 @@ Una tabella che indica, per ogni tipo di cellula, i descrittori più efficaci, e
 - [x] Scrivere lo script Python che divide le immagini in training e test: 75/25 per ogni gruppo, a blocchi di 5 immagini consecutive, senza le immagini prive di etichette.
 - [x] Scegliere i descrittori da calcolare.
 - [x] Far girare la macro di training: per ogni cellula, i descrittori e la classe di Chula.
-- [ ] Etichette (tag) `v1` e `v2` su GitHub: il commit della v2 è caricato, le etichette vanno create dalla pagina *Releases* (vedi `VERSIONI.md`).
+- [x] Etichette (tag) `v1` e `v2` create su GitHub, dalla pagina *Releases*.
 - [x] Aggiornare la macro di training (`Macros/rbc_training.ijm`):
     - tre file di cellule: `cells_all.csv` (tutte), `cells_good.csv` (solo le buone, su cui studiare i descrittori) e `cells_discarded.csv` (solo le scartate);
     - in tutti e tre una colonna `motivo` (vuota per le buone) e una colonna 0/1 per ogni motivo di scarto: senza etichetta, classe 10, unite, bordo, bastoncino, snapped. Se una cellula ha più motivi, in `motivo` va il primo in quest'ordine;
@@ -76,11 +76,14 @@ Una tabella che indica, per ogni tipo di cellula, i descrittori più efficaci, e
 - [x] Rilanciare la macro aggiornata sulle immagini di training.
 - [x] Aggiornare i README (quello principale, `Macros/README.md` e `results/README.md`) con i nuovi file e le nuove colonne; nel README principale aggiungere il rimando a `VERSIONI.md`.
 - [x] Scrivere `roadmap/Criteri_di_esclusione.md`, richiamato dal README: perché nel training si escludono le cellule senza etichetta, di classe 10, unite, sul bordo, sul bastoncino e snapped; e perché nel test si escludono solo bordo e bastoncino, mentre unite e non trovate contano come errori.
-- [ ] Decidere quali grafici fare, per scegliere i descrittori e per il paper (punto aperto: per ora gli script di `analisi/` producono solo tabelle).
 - [x] Scegliere per ogni gruppo i descrittori che lo identificano meglio, in due modi: metodo dei range (`analisi/range/`) e regressione logistica (`analisi/logistica/`); ognuno ha un `METODO.md`.
 - [x] Calcolare gli intervalli dei descrittori scelti per ogni gruppo (percentili, ampiezza scelta sul training) e la regola per le cellule che rientrano in più gruppi (la più vicina alle mediane).
 - [x] Scrivere i criteri di selezione, del tipo "gruppo 7 → FDm2 tra x e y e Area tra z e k": `analisi/range/risultati_training/descrittori_range_per_classe.txt`.
-- [ ] Decidere se tenere tutti e due i metodi (range come metodo principale e logistica come confronto) o uno solo: confronto in `analisi/README.md`.
-- [ ] Scrivere la macro di test: la stessa identica segmentazione del training, con i descrittori che servono ai metodi scelti (alla regressione logistica servono tutti).
-- [ ] Applicare i criteri al test, una volta sola e senza ritocchi, e calcolare per ogni gruppo le efficienze, la purezza e la matrice di migrazione.
+- [ ] Registrare la scelta del metodo: **regressione logistica** (decisa il 5/12/2026). Aggiornare questo piano, `analisi/README.md` e `VERSIONI.md`, e decidere se tenere `analisi/range/` come confronto o cancellarla.
+- [ ] Fissare le regole del test prima di applicarlo, e scriverle: etichette snapped (contate come trovate o come perse), classe 10 (controllo: dovrebbe risultare ignota), soglia per l'ignota (0,4, già salvata nel modello), segmentazione della v2 senza la correzione delle cellule pallide.
+- [ ] Scrivere la macro di test: la stessa identica segmentazione della macro di training e tutti i descrittori (servono alla regressione logistica); cambiano solo i file di uscita. Farla girare sulle 172 immagini di `split/test`.
+- [ ] Scrivere lo script di valutazione `analisi/logistica/valuta_test.py`: applica `modello_logistico.json` alle cellule del test e calcola per ogni gruppo l'efficienza di segmentazione, di identificazione e totale, la purezza e la matrice di migrazione completa (colonne "ignota", "non trovata" e "unita").
+- [ ] Applicare il modello al test, una volta sola e senza ritocchi, e scrivere i risultati finali.
+- [ ] Decidere quali grafici fare, per scegliere i descrittori e per il paper (punto aperto: per ora gli script di `analisi/` producono solo tabelle).
+- [ ] Pubblicare: unire il ramo `lavoro-autonomo` al `main`, mettere l'etichetta `v3` e caricare su GitHub (quando lo decidiamo).
 - [ ] Per il paper: caricare lo zip con le immagini di controllo (`qc`) della v1, oggi in `results/Old results`, come allegato dell'etichetta `v1` nella pagina *Releases* di GitHub. Nel repository normale non entra, perché il `.gitignore` esclude i file `.zip` e la cartella `Old results`.

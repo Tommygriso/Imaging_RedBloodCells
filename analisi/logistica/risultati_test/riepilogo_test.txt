@@ -1,6 +1,6 @@
 RISULTATI SUL TEST - regressione logistica
 
-Modello: /home/claude/imaging_redbloodcells/analisi/logistica/risultati_training/modello_logistico.json (costruito sul training, applicato senza ritocchi)
+Modello: analisi/logistica/risultati_training/modello_logistico.json (costruito sul training, applicato senza ritocchi)
 Soglia per l'ignota: 0.4
 Etichette di Chula dei gruppi 0-12 nel test: 5566; escluse: bordo 277, bastoncino 0; valutate: 5289.
 

@@ -73,6 +73,14 @@ def probabilita(model, cells):
     return P / P.sum(axis=1, keepdims=True)
 
 
+def mostra(percorso, root):
+    """Percorso relativo alla cartella del progetto, se ci sta dentro (cosi' il riepilogo non dipende dal computer)."""
+    try:
+        return str(Path(percorso).resolve().relative_to(root))
+    except ValueError:
+        return str(percorso)
+
+
 def main():
     here = Path(__file__).resolve().parent
     root = here.parent.parent
@@ -181,7 +189,7 @@ def main():
     # 5) riepilogo leggibile
     pct = lambda x: "-" if pd.isna(x) else f"{100 * x:.1f}%"
     t = ["RISULTATI SUL TEST - regressione logistica", "",
-         f"Modello: {a.modello} (costruito sul training, applicato senza ritocchi)",
+         f"Modello: {mostra(a.modello, root)} (costruito sul training, applicato senza ritocchi)",
          f"Soglia per l'ignota: {soglia}",
          f"Etichette di Chula dei gruppi 0-12 nel test: {len(R)}; escluse: bordo {(R.esito == 'esclusa (bordo)').sum()}, "
          f"bastoncino {(R.esito == 'esclusa (bastoncino)').sum()}; valutate: {len(valid)}.", "",

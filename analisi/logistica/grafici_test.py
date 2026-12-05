@@ -89,29 +89,46 @@ def main():
     lab = lambda c: f"{c} {NAMES[c]}"
 
     # ---------------------------------------------------------------- 1
+    # matrice standard: in ogni casella il numero di etichette; il colore e' la frazione della riga
     rows = [lab(c) for c in GROUPS]
-    m = mig.loc[rows]
-    pct = m.div(m.sum(axis=1), axis=0) * 100
+    m = mig.loc[rows].astype(int)
+    frac = m.div(m.sum(axis=1), axis=0)
     seq = LinearSegmentedColormap.from_list("seq", ["#ffffff", "#cce3fd", "#519ced", "#1757ac", "#0e3d7e"])
-    fig, ax = plt.subplots(figsize=(12.5, 7.2))
-    im = ax.imshow(pct.values, cmap=seq, vmin=0, vmax=100, aspect="auto")
-    cols = [c.split(" ", 1)[1] if c[0].isdigit() else c for c in pct.columns]
-    ax.set_xticks(range(len(cols))); ax.set_xticklabels(cols, rotation=40, ha="right")
-    ax.set_yticks(range(len(rows)))
-    ax.set_yticklabels([f"{NAMES[c]}  (n={n_of.get(c, 0)})" for c in GROUPS])
+    nr, nc = m.shape
+    fig, ax = plt.subplots(figsize=(13.5, 7.8))
+    ax.imshow(frac.values, cmap=seq, vmin=0, vmax=1, aspect="auto", extent=(-0.5, nc - 0.5, nr - 0.5, -0.5))
+    for i in range(nr):
+        for j in range(nc):
+            v = m.values[i, j]
+            if v > 0:
+                ax.text(j, i, f"{v}", ha="center", va="center", fontsize=8.5,
+                        color="white" if frac.values[i, j] > 0.55 else INK,
+                        fontweight="bold" if i == j else "normal")
+    # totali: colonna a destra (etichette del gruppo vero) e riga in basso (cellule assegnate a ogni gruppo)
+    row_tot = m.sum(axis=1).values
+    col_tot = m.sum(axis=0).values
+    for i, t in enumerate(row_tot):
+        ax.text(nc - 0.5 + 0.75, i, f"{t}", ha="center", va="center", fontsize=8.5, color=INK, fontweight="bold")
+    for j, t in enumerate(col_tot):
+        ax.text(j, nr - 0.5 + 0.6, f"{t}", ha="center", va="center", fontsize=8.5, color=INK, fontweight="bold")
+    ax.text(nc - 0.5 + 0.75, nr - 0.5 + 0.6, f"{row_tot.sum()}", ha="center", va="center", fontsize=8.5,
+            color=INK2, fontweight="bold")
+    ax.text(nc - 0.5 + 0.75, -0.95, "Totale\n(vere)", ha="center", va="bottom", fontsize=8, color=INK2)
+    ax.text(-0.6, nr - 0.5 + 0.6, "Totale assegnate", ha="right", va="center", fontsize=8.5, color=INK2)
     ax.axvline(len(GROUPS) - 0.5, color=INK, lw=1.2)
-    for i in range(pct.shape[0]):
-        for j in range(pct.shape[1]):
-            v = pct.values[i, j]
-            if v >= 1:
-                ax.text(j, i, f"{v:.0f}", ha="center", va="center", fontsize=8,
-                        color="white" if v > 55 else INK, fontweight="bold" if i == j else "normal")
+    ax.set_xlim(-0.5, nc - 0.5 + 1.3); ax.set_ylim(nr - 0.5 + 1.1, -0.5)
+    cols = [c.split(" ", 1)[1] if c[0].isdigit() else c for c in m.columns]
+    ax.set_xticks(range(nc)); ax.set_xticklabels(cols, rotation=40, ha="right")
+    ax.xaxis.set_ticks_position("top"); ax.xaxis.set_label_position("top")
+    plt.setp(ax.get_xticklabels(), rotation=40, ha="left")
+    ax.set_yticks(range(nr)); ax.set_yticklabels([NAMES[c] for c in GROUPS])
+    ax.tick_params(length=0)
     ax.set_xlabel("gruppo assegnato dal modello  |  esiti senza gruppo")
     ax.set_ylabel("gruppo vero (Chula)")
-    ax.set_title("Matrice di migrazione sul test: % delle etichette di ogni gruppo vero", loc="left", fontsize=11)
-    for s in ax.spines.values():
-        s.set_visible(False)
-    fig.colorbar(im, ax=ax, fraction=0.025, pad=0.015).set_label("% della riga")
+    ax.set_title("Matrice di migrazione sul test: numero di etichette (colore = frazione della riga)",
+                 loc="left", fontsize=11, pad=12)
+    for s_ in ax.spines.values():
+        s_.set_visible(False)
     fig.tight_layout()
     fig.savefig(out / "1_matrice_migrazione.png", dpi=170)
     plt.close(fig)

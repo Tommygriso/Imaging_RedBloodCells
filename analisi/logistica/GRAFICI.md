@@ -10,15 +10,22 @@ dopo `valuta_test.py`. Servono pandas, numpy e matplotlib. Tutti riguardano il *
 
 ## 1. Matrice di migrazione (`1_matrice_migrazione.png`)
 
-**Cosa mostra:** dove finiscono le etichette di ogni gruppo.
+**Cosa mostra:** dove finiscono le etichette di ogni gruppo, come in una matrice di confusione standard.
 
-- **Righe:** il gruppo vero secondo Chula, con il numero di etichette valutate (n).
+- **Righe:** il gruppo vero secondo Chula.
 - **Colonne:** a sinistra della linea nera, il gruppo assegnato dal modello; a destra, gli esiti senza gruppo: **ignota** (nessun gruppo con probabilità almeno 0,4), **non trovata** e **unita** (errori della segmentazione).
-- **Numeri:** percentuale della riga, cioè delle etichette di quel gruppo; le caselle sotto l'1% sono vuote. Ogni riga somma a 100.
+- **Numeri:** il **numero di etichette** in ogni casella; le caselle vuote valgono 0.
+- **Totale (vere)**, colonna a destra: quante etichette di quel gruppo ci sono nel test.
+- **Totale assegnate**, riga in basso: quante cellule il modello ha assegnato a quel gruppo (o all'ignota, o quante sono non trovate e unite).
+- **Colore:** la frazione della riga, cioè delle etichette di quel gruppo vero. Serve a leggere allo stesso modo i gruppi piccoli (Dacriocita, 75 etichette) e quelli grandi (Normale, 1.519): con il colore legato al numero assoluto le cellule normali renderebbero quasi bianco tutto il resto.
 
-**Come si legge:** la **diagonale** (in grassetto) è l'efficienza totale del gruppo: più è scura, meglio è. Una casella fuori diagonale con un valore alto è una **confusione**: per esempio la riga Bersaglio, colonna Stomatocita, dice quante cellule a bersaglio sono state scambiate per stomatociti. Le confusioni simmetriche (Ellittocita ↔ Ovalocita) indicano due gruppi che il modello fatica a separare; la colonna "ignota" dice quanto spesso il modello non si sbilancia.
+**Come si legge:**
 
-Usare le percentuali della riga fa leggere allo stesso modo i gruppi piccoli (Dacriocita, 75 etichette) e quelli grandi (Normale, 1.519). I numeri assoluti sono in `matrice_migrazione_test.csv`.
+- la **diagonale** (in grassetto) sono le cellule assegnate al gruppo giusto: diviso per il totale della riga dà l'**efficienza totale**, diviso per il totale della colonna dà circa la **purezza** (la purezza in `prestazioni_test.csv` conta anche le cellule di classe 10 assegnate al gruppo, che qui non compaiono);
+- una casella fuori diagonale con un numero alto è una **confusione**: per esempio riga Bersaglio, colonna Stomatocita, 171 cellule a bersaglio scambiate per stomatociti;
+- le confusioni presenti in tutti e due i versi (Ellittocita ↔ Ovalocita, Bersaglio ↔ Stomatocita) indicano due gruppi che il modello fatica a separare; la colonna "ignota" dice quanto spesso il modello non si sbilancia.
+
+Gli stessi numeri sono in `matrice_migrazione_test.csv`.
 
 ## 2. Efficienza totale e purezza (`2_efficienza_purezza.png`)
 

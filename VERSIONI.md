@@ -56,7 +56,7 @@ Sulle cellule buone del training abbiamo costruito le regole per riconoscere i g
 - **metodo dei range**, proposto dal gruppo: per ogni gruppo alcuni descrittori più l'Area, ciascuno con un intervallo;
 - **regressione logistica**: un punteggio per gruppo, somma pesata di tutti i descrittori, trasformato in una probabilità.
 
-È stata scelta la regressione logistica (vedi v3). Il metodo dei range è stato tolto, e si recupera dall'etichetta `prima-del-lavoro-autonomo`.
+È stata scelta la regressione logistica (vedi v3), perché classificava molto meglio. Usa tutti i descrittori insieme, quindi separa anche i gruppi che differiscono per una combinazione di caratteristiche, mentre gli intervalli di pochi descrittori si sovrapponevano tra gruppi simili. Inoltre dà una probabilità, che permette di dichiarare ignota una cellula incerta, e resta spiegabile con una tabella di pesi. Il metodo dei range è stato tolto, e si recupera dall'etichetta `prima-del-lavoro-autonomo`.
 
 ## v3: regressione logistica e risultati sul test (5 dicembre 2026)
 

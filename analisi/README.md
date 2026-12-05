@@ -28,6 +28,24 @@ Il metodo dei range è più semplice da leggere ("gruppo 7 → FDm2 tra a e b, A
 
 Il metodo dei range è stato tolto dal progetto il 5/12/2026. Script, spiegazione e risultati restano nella storia di git, all'etichetta `prima-del-lavoro-autonomo` (cartella `analisi/range/`).
 
+## Risultati sul test
+
+Il modello costruito sul training è stato applicato una volta sola alle 172 immagini di test, senza ritocchi (5/12/2026). Il dettaglio è in `logistica/risultati_test/` (`riepilogo_test.txt` per leggerlo, i `.csv` per elaborarlo). Medie sui 12 gruppi:
+
+| Efficienza di segmentazione | Efficienza di identificazione | Efficienza totale | Purezza |
+| ---: | ---: | ---: | ---: |
+| 99,1% | 65,1% | 64,6% | 65,0% |
+
+- **La segmentazione non è il limite:** trova il 99% delle cellule. Gli errori sono quasi tutti di identificazione.
+- **Gruppi riconosciuti meglio:** Macrocita (91% di efficienza totale), Dacriocita (76%), Microcita (71%), Ovalocita (70%). Purezza più alta: Sferocita (90%) e Normale (87%).
+- **Gruppi più difficili:** Bersaglio (39%: il 26% finisce tra gli stomatociti) e Normale (45%: il 27% finisce tra le ignote, il 10% tra gli stomatociti).
+- **Confusioni principali:** Ellittocita e Ovalocita (31% degli ellittociti assegnati agli ovalociti: l'allungamento varia con continuità tra i due gruppi); Bersaglio, Stomatocita e Ipocromia, che differiscono soprattutto per il pallore interno.
+- **Probabilità:** le assegnazioni corrette hanno probabilità media 0,69, quelle sbagliate 0,58; negli errori il gruppo vero è il secondo più probabile nel 66% dei casi.
+- **Classe 10 (controllo):** delle 33 cellule trovate, 9 (27%) risultano ignote.
+- **Bastoncino:** nessuna cellula esclusa, perché le immagini 1–49 sono tutte nel training.
+
+Le stime sui vetrini mai visti del training (efficienza di identificazione 71%, purezza 66%) erano vicine a questi risultati.
+
 ## Prossimo passo
 
-Lanciare `valuta_test.py`, una volta sola e senza ritocchi al modello: i risultati finali andranno in `logistica/risultati_test/` (vedi `roadmap/Piano_di_lavoro.md`).
+Decidere quali grafici fare per il paper (vedi `roadmap/Piano_di_lavoro.md`).

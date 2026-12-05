@@ -70,6 +70,26 @@ Il test vero si usa una volta sola, alla fine, con il modello ottenuto su tutto 
 
 Lo script **non produce grafici**: quali grafici fare (per scegliere i descrittori e per il paper) è un punto ancora aperto, da decidere insieme (vedi `roadmap/Piano_di_lavoro.md`).
 
+## Valutazione sul test (`valuta_test.py`)
+
+Lo script `analisi/logistica/valuta_test.py` applica al test il modello costruito sul training, **senza imparare niente dal test**:
+
+1. legge `risultati_training/modello_logistico.json`;
+2. legge i descrittori delle cellule del test (`results/test/cells_all.csv`, prodotto dalla stessa macro del training);
+3. li standardizza con le medie e le deviazioni standard **del training**, calcola le probabilità dei 12 gruppi e assegna ogni cellula al gruppo più probabile, o all'ignota se la probabilità più alta è sotto la soglia;
+4. solo alla fine confronta con le etichette di Chula (`results/test/labels.csv`), seguendo le regole di `roadmap/Criteri_di_esclusione.md` (sezione "Regole della fase di test").
+
+Si lancia dalla cartella principale con `python3 analisi/logistica/valuta_test.py` e scrive in `analisi/logistica/risultati_test/`:
+
+| File | Contenuto |
+| --- | --- |
+| `risultati_per_etichetta.csv` | una riga per etichetta di Chula: posizione, gruppo vero, esito (`corretta`, `gruppo sbagliato`, `ignota`, `non trovata`, `unita`, `esclusa (bordo)`, `esclusa (bastoncino)`), gruppo assegnato e sua probabilità, probabilità del gruppo vero, secondo gruppo più probabile e sua probabilità, snapped |
+| `prestazioni_test.csv` | per gruppo: efficienza di segmentazione, di identificazione e totale, e purezza |
+| `matrice_migrazione_test.csv` | righe = gruppo vero; colonne = gruppo assegnato, "ignota", "non trovata", "unita" |
+| `riepilogo_test.txt` | tutto quanto sopra in forma leggibile, più il controllo sulla classe 10 (quante finiscono tra le ignote) e sulle probabilità (quella media delle assegnazioni corrette e di quelle sbagliate) |
+
+**Questi sono i risultati del progetto.** Il test si usa una volta sola: dopo aver visto i risultati non si ritocca il modello.
+
 ## Pregi e limiti
 
 - **Pregi:** usa tutti i descrittori insieme, quindi distingue anche gruppi che differiscono per una combinazione di caratteristiche; classifica molto meglio del metodo dei range; resta spiegabile con una tabella di pesi; dà una probabilità, quindi può dichiarare una cellula ignota.

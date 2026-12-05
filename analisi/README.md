@@ -9,10 +9,11 @@ Il metodo scelto per riconoscere il gruppo di Chula dai descrittori delle cellul
 Dalla cartella principale del progetto. Lo script legge `results/train/cells_good.csv`, che è già nel repository: non serve far girare la macro.
 
 ```
-python3 analisi/logistica/regressione_logistica.py
+python3 analisi/logistica/regressione_logistica.py     # costruisce il modello sul training
+python3 analisi/logistica/valuta_test.py               # lo applica al test (results/test)
 ```
 
-Su Windows: `py` al posto di `python3`. Servono pandas e numpy (`pip install pandas numpy`). Impiega meno di un minuto.
+Su Windows: `py` al posto di `python3`. Servono pandas e numpy (`pip install pandas numpy`). Ognuno impiega meno di un minuto. Il secondo script è spiegato in `logistica/METODO.md`, sezione "Valutazione sul test".
 
 ## Perché la regressione logistica
 
@@ -29,4 +30,4 @@ Il metodo dei range è stato tolto dal progetto il 5/12/2026. Script, spiegazion
 
 ## Prossimo passo
 
-Applicare al test, una volta sola e senza ritocchi, il modello ottenuto su tutto il training (`logistica/risultati_training/modello_logistico.json`). Prima servono la macro di test e lo script di valutazione (vedi `roadmap/Piano_di_lavoro.md`).
+Lanciare `valuta_test.py`, una volta sola e senza ritocchi al modello: i risultati finali andranno in `logistica/risultati_test/` (vedi `roadmap/Piano_di_lavoro.md`).

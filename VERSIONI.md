@@ -16,9 +16,9 @@ Come teniamo le versioni:
 
 ## v1: prima macro di training (2 dicembre 2026)
 
-**Cosa fa.** Lo script `split_dataset.py` divide le 621 immagini etichettate in training (449) e test (172), a blocchi di 5 immagini consecutive, con ogni gruppo tra il 73% e il 77% nel training. La macro `Macros/rbc_training.ijm` lavora sul canale verde con correzione flat-field, soglia di Otsu, riempimento dei buchi, watershed solo sugli ammassi e filtro sull'area (da 0,15 a 3 volte la mediana). Poi collega le etichette di Chula alle cellule e calcola i descrittori per le cellule che non toccano il bordo.
+**Cosa fa.** Lo script `split_dataset.py` divide le 621 immagini etichettate in training (449) e test (172), a blocchi di 5 immagini consecutive, con ogni gruppo tra il 73% e il 76% nel training. La macro `Macros/rbc_training.ijm` lavora sul canale verde con correzione flat-field, soglia di Otsu, riempimento dei buchi, watershed solo sugli ammassi e filtro sull'area (da 0,15 a 3 volte la mediana). Poi collega le etichette di Chula alle cellule e calcola i descrittori per le cellule che non toccano il bordo.
 
-**Risultati** (`results/train`, copia in `results/Old results/train 1°try`, comprese le immagini di controllo `qc`), sulle 16.540 etichette del training:
+**Risultati** (allora in `results/train`; oggi i `.csv` si recuperano dall'etichetta `v1`, e una copia completa con le immagini di controllo `qc` è in `results/Old results/train 1°try`), sulle 16.540 etichette del training:
 
 | Esito dell'etichetta | Etichette | % |
 |---|---:|---:|
@@ -31,15 +31,15 @@ Come teniamo le versioni:
 
 - **Etichette appena fuori dal contorno.** Alcuni punti di Chula cadono qualche pixel fuori dalla cellula, cliccati sul bordo. È stata aggiunta alla macro una tolleranza di 5 px (colonna `snapped`), ma questa versione non è mai stata fatta girare. In una parte dei casi l'etichetta si aggancia a un frammento: nella v2 le cellule snapped si scartano.
 - **Bastoncino.** Nelle immagini 1–49 c'è uno sporco fisso sull'ottica che si sovrappone alle cellule e ne falsa il contorno: le cellule che lo toccano vanno escluse.
-- **Classe 10.** È la classe "uncategorised" di Chula: soprattutto cellule sovrapposte, piegate o irregolari. Non ha una forma comune, quindi non si possono definire intervalli di descrittori: si esclude.
+- **Classe 10.** È la classe "uncategorised" di Chula: soprattutto cellule sovrapposte, piegate o irregolari. Non ha una forma comune, quindi non si possono definire regole per riconoscerla: si esclude dal training.
 - **Cellule sul bordo.** Servono anche i loro descrittori, per mostrare nel paper perché si scartano.
 - **Conteggi per il paper.** Serviva separare le cellule buone da quelle scartate e contare gli scarti per motivo e per gruppo.
 
 **Problemi noti, non risolti nella v2.** Alcune cellule bersaglio e ipocromiche molto chiare vengono segmentate come anelli aperti; il watershed a volte divide in due una cellula; due cellule unite con una sola etichetta non si possono riconoscere dalle etichette.
 
-## v2: cellule buone e scartate (in corso)
+## v2: cellule buone e scartate (3 dicembre 2026)
 
-Stato (3 dicembre 2026): la macro v2 ha girato su tutte le 449 immagini di training (`results/train`, circa mezz'ora). Delle 16.540 etichette di Chula, 14.746 (89,2%) finiscono in una cellula buona; le altre sono sul bordo (5,8%), in cellule unite (1,7%), sul bastoncino (1,2%), non trovate (1,0%), snapped (0,7%) o di classe 10 (0,5%). Il dettaglio per gruppo è in `results/train/riepilogo_scarti.txt`. Gli altri passi sono nei *Prossimi passi* di `roadmap/Piano_di_lavoro.md`.
+La macro v2 ha girato su tutte le 449 immagini di training (`results/train`, circa mezz'ora). Delle 16.540 etichette di Chula, 14.746 (89,2%) finiscono in una cellula buona; le altre sono in cellule di classe 10 (0,5%), in cellule unite (1,7%), sul bordo (5,8%), sul bastoncino (1,2%), snapped (0,7%) o non trovate (1,0%). Il dettaglio per gruppo è in `results/train/riepilogo_scarti.txt`.
 
 Cosa cambia:
 
@@ -49,24 +49,34 @@ Cosa cambia:
 - esclude il bastoncino con una maschera fissa (`Macros/fiber_mask.png`, ottenuta da `Macros/make_fiber_mask.py` come mediana delle immagini 1–49);
 - la spiegazione degli scarti va in `roadmap/Criteri_di_esclusione.md`.
 
-## Dopo la v2: due metodi di analisi a confronto
+## Dopo la v2: due metodi provati (3–4 dicembre 2026)
 
-Sulle cellule buone del training abbiamo costruito le regole per riconoscere i gruppi in due modi, tenuti uno accanto all'altro in `analisi/` (vedi `analisi/README.md`):
+Sulle cellule buone del training abbiamo costruito le regole per riconoscere i gruppi in due modi, tenuti per un giorno uno accanto all'altro in `analisi/`:
 
-- **metodo dei range** (`analisi/range/`), proposto dal gruppo: per ogni gruppo 3 descrittori più l'Area, ciascuno con un intervallo. Rispetto alla prima versione dello script: niente `Area_rel` (usava le etichette e cancellava la dimensione), niente descrittori ridondanti, ampiezza degli intervalli scelta sul training invece del P25–P75 fisso, Area sempre presente, regola per le cellule che rientrano in più gruppi;
-- **regressione logistica** (`analisi/logistica/`): un punteggio per gruppo, somma pesata di tutti i descrittori. Classifica molto meglio e resta spiegabile con una tabella di pesi.
+- **metodo dei range**, proposto dal gruppo: per ogni gruppo alcuni descrittori più l'Area, ciascuno con un intervallo;
+- **regressione logistica**: un punteggio per gruppo, somma pesata di tutti i descrittori, trasformato in una probabilità.
 
-Se alla fine ne terremo uno solo, l'altro si cancella: resterà recuperabile da questa versione.
+È stata scelta la regressione logistica (vedi v3). Il metodo dei range è stato tolto, e si recupera dall'etichetta `prima-del-lavoro-autonomo`.
 
-## Lavoro in autonomia (dal 5/12/2026, non ancora pubblicato)
+## v3: regressione logistica e risultati sul test (5 dicembre 2026)
 
-Dal commit con l'etichetta `prima-del-lavoro-autonomo` (uguale al `main` su GitHub del 4/12) il lavoro prosegue sul ramo `lavoro-autonomo`, un commit per ogni cambiamento:
+Parte dal commit con l'etichetta `prima-del-lavoro-autonomo` (uguale al `main` su GitHub del 4/12) ed è stata sviluppata sul ramo `lavoro-autonomo`, un commit per ogni cambiamento. L'etichetta `v3` si mette quando il ramo viene unito al `main` e pubblicato.
 
-- **metodo scelto: regressione logistica.** Il metodo dei range è stato tolto (cartella `analisi/range/`); si recupera dall'etichetta `prima-del-lavoro-autonomo`;
-- **regole della fase di test fissate prima di applicare il modello** (`roadmap/Criteri_di_esclusione.md`): snapped contate come trovate, classe 10 come controllo, soglia per l'ignota 0,4, segmentazione della v2 senza la correzione delle cellule pallide. La correzione è stata provata: recupera circa un terzo delle cellule pallide perse, ma migliora i risultati di circa mezzo punto;
-- **test**: la macro di training è stata fatta girare sulle 172 immagini di test (`results/test`) e il modello è stato applicato una volta sola con `analisi/logistica/valuta_test.py`. Medie sui 12 gruppi: efficienza di segmentazione 99,1%, di identificazione 65,1%, totale 64,6%, purezza 65,0% (dettaglio in `analisi/logistica/risultati_test/`);
-- **grafici dei risultati sul test** (`analisi/logistica/grafici_test.py`, spiegati in `analisi/logistica/GRAFICI.md`): matrice di migrazione, efficienza e purezza per gruppo, motivi degli errori e descrittori responsabili delle confusioni.
+- **Metodo scelto: regressione logistica** (`analisi/logistica/`, spiegata in `METODO.md`): 30 descrittori standardizzati, pesi imparati sulle cellule buone del training, soglia per l'ignota 0,4 scelta sul training.
+- **Regole della fase di test fissate prima di applicare il modello** (`roadmap/Criteri_di_esclusione.md`): etichette su cellule al bordo o sul bastoncino escluse, unite e non trovate contate come errori della segmentazione, snapped contate come trovate, classe 10 come controllo, segmentazione della v2 senza la correzione delle cellule pallide. La correzione è stata provata: recupera circa un terzo delle cellule pallide perse, ma migliora i risultati solo di circa mezzo punto.
+- **Test**: la stessa macro del training è stata fatta girare sulle 172 immagini di test (`results/test`) e il modello è stato applicato una volta sola con `analisi/logistica/valuta_test.py`. Medie sui 12 gruppi: efficienza di segmentazione 99,1%, di identificazione 65,1%, totale 64,6%, purezza 65,0% (dettaglio in `analisi/logistica/risultati_test/`, riassunto in `analisi/README.md`).
+- **Grafici dei risultati sul test** (`analisi/logistica/grafici_test.py`, spiegati in `analisi/logistica/GRAFICI.md`): matrice di migrazione, efficienza e purezza per gruppo, motivi degli errori e descrittori responsabili delle confusioni.
+- **Documenti** rivisti per la versione finale.
+
+Restano da fare le immagini degli step della segmentazione per il paper, lo zip con le immagini `qc` della v1 da allegare alla release `v1` e la pubblicazione (`roadmap/Piano_di_lavoro.md`).
 
 ## Etichette su GitHub
 
-Le etichette `v1` (commit `804cdaa`) e `v2` (commit `3d0495f`) si creano dalla pagina del repository: *Releases* → *Draft a new release* → *Choose a tag*, si scrive il nome (`v1` o `v2`), si sceglie come *Target* il commit indicato e si pubblica.
+| Etichetta | Commit | Cosa segna |
+| --- | --- | --- |
+| `v1` | `804cdaa` | prima macro di training |
+| `v2` | `3d0495f` | cellule buone e scartate, maschera del bastoncino, risultati del training |
+| `prima-del-lavoro-autonomo` | `191c2ca` | due metodi di analisi a confronto; punto di partenza della v3. Per ora solo in locale: va caricata su GitHub insieme alla v3 |
+| `v3` | da creare | versione finale, quando si pubblica |
+
+Un'etichetta si crea dalla pagina del repository: *Releases* → *Draft a new release* → *Choose a tag*, si scrive il nome, si sceglie come *Target* il commit indicato e si pubblica.

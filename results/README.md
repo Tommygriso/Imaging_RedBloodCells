@@ -1,8 +1,10 @@
 # Risultati
 
-- `train/`: risultati della macro di training (`Macros/rbc_training.ijm`) sulle immagini di `split/train`.
-- `test/`: risultati della **stessa macro** (`Macros/rbc_training.ijm`) sulle 172 immagini di `split/test`. Si usa la stessa macro perché segmentazione e descrittori devono essere identici a quelli del training. I file sono gli stessi di `train/`, ma nel test si usano solo `cells_all.csv` e `labels.csv`, che legge lo script di valutazione (`analisi/logistica/valuta_test.py`); `cells_good.csv` e `cells_discarded.csv` non servono, e `riepilogo_scarti.txt` dice quante cellule del test sono escluse e perché. Come si contano le etichette nel test: `roadmap/Criteri_di_esclusione.md`, sezione "Regole della fase di test".
+- `train/`: risultati della macro (`Macros/rbc_training.ijm`) sulle 449 immagini di `split/train`. Le cellule buone (`cells_good.csv`) sono quelle su cui si costruisce il modello (`analisi/logistica/regressione_logistica.py`).
+- `test/`: risultati della **stessa macro** (`Macros/rbc_training.ijm`) sulle 172 immagini di `split/test`. Si usa la stessa macro perché segmentazione e descrittori devono essere identici a quelli del training. I file sono gli stessi di `train/`, ma nel test si usano solo `cells_all.csv` e `labels.csv`, che legge lo script di valutazione (`analisi/logistica/valuta_test.py`). `cells_good.csv`, `cells_discarded.csv` e `riepilogo_scarti.txt` seguono le regole del training e nel test non servono: le etichette escluse nel test sono contate in `analisi/logistica/risultati_test/riepilogo_test.txt`. Come si contano le etichette nel test: `roadmap/Criteri_di_esclusione.md`, sezione "Regole della fase di test".
 - `Old results/`: risultati delle versioni precedenti, solo sul computer di chi li ha prodotti (non sono su GitHub; vedi `VERSIONI.md`).
+
+Le immagini di controllo `qc/` non sono su GitHub: si ottengono facendo girare la macro.
 
 I file `.csv` si aprono con Excel, Numbers o Python (pandas). Con Excel in italiano usare **Dati > Da testo/CSV** con separatore "virgola" e separatore decimale "punto".
 
@@ -10,12 +12,12 @@ I file `.csv` si aprono con Excel, Numbers o Python (pandas). Con Excel in itali
 
 | File | Contenuto | Quando serve |
 | --- | --- | --- |
-| `cells_good.csv` | solo le cellule buone | **per studiare i descrittori**: grafici, scelta dei descrittori, intervalli |
+| `cells_good.csv` | solo le cellule buone | nel training, **per costruire il modello** e studiare i descrittori |
 | `cells_discarded.csv` | solo le cellule scartate, con il motivo | per vedere cosa si scarta (per esempio i descrittori falsati delle cellule sul bordo) |
-| `cells_all.csv` | tutte le cellule segmentate | le due precedenti insieme |
-| `labels.csv` | una riga per etichetta di Chula | per i conteggi per gruppo e, nel test, per l'efficienza di segmentazione |
+| `cells_all.csv` | tutte le cellule segmentate | le due precedenti insieme; nel test è il file che lo script di valutazione classifica |
+| `labels.csv` | una riga per etichetta di Chula | per i conteggi per gruppo e, nel test, per confrontare le assegnazioni con le etichette |
 | `summary.csv` | una riga per immagine | per controllare un'immagine che sembra strana |
-| `riepilogo_scarti.txt` | quante cellule si scartano e perché, in totale e per gruppo | per il paper |
+| `riepilogo_scarti.txt` | quante cellule si scartano e perché, in totale e per gruppo | per il paper (solo nel training) |
 | `qc/` | immagini con i contorni colorati | per controllare a occhio |
 
 ## `cells_all.csv`, `cells_good.csv`, `cells_discarded.csv` – una riga per cellula
@@ -69,11 +71,11 @@ Classi: 0 normale, 1 macrocita, 2 microcita, 3 sferocita, 4 cellula a bersaglio,
 | `outcome` | Significato |
 | --- | --- |
 | `found` | cade in una cellula segmentata con una sola etichetta, non sul bordo |
-| `merged` | cade in una cellula che contiene anche altre etichette |
-| `edge` | cade in una cellula che tocca il bordo |
+| `merged` | cade in una cellula che contiene anche altre etichette, non sul bordo |
+| `edge` | cade in una cellula che tocca il bordo (anche se contiene altre etichette) |
 | `not_found` | non cade in nessuna cellula, nemmeno entro 5 px: persa dalla segmentazione |
 
-Le etichette con `motivo` = `buona` sono tante quante le righe di `cells_good.csv`.
+Le etichette con `motivo` = `buona` sono tante quante le righe di `cells_good.csv`. Un'etichetta snapped prende l'`outcome` della cellula a cui è assegnata (di solito `found`, ma anche `edge` o `merged`): la tolleranza serve a non contarla come `not_found`. Nel test lo script di valutazione non usa `outcome` né `motivo`: prende la cellula collegata (`cell`) e ne guarda le colonne `bordo`, `bastoncino` e `unite` in `cells_all.csv` (regole in `roadmap/Criteri_di_esclusione.md`).
 
 ## `summary.csv` – una riga per immagine
 
@@ -92,7 +94,7 @@ Le etichette con `motivo` = `buona` sono tante quante le righe di `cells_good.cs
 
 ## `riepilogo_scarti.txt`
 
-Scritto alla fine del giro, in tre parti:
+Scritto alla fine del giro: un'intestazione (data, numero di immagini, cartella delle immagini) e tre parti:
 
 1. **Cellule segmentate:** quante sono senza etichetta e, tra quelle con etichetta, quante sono buone e quante scartate per ciascun motivo (ogni cellula contata una volta, sotto il primo motivo). Sotto, quante cellule hanno ciascun problema anche insieme ad altri.
 2. **Etichette di Chula per gruppo:** per ogni gruppo, quante etichette finiscono in una cellula buona, quante non sono trovate e quante finiscono in una cellula scartata, per motivo; prima in numeri, poi in percentuale.

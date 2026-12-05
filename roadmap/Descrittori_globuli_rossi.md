@@ -1,14 +1,16 @@
 # Descrittori di forma e texture per la classificazione dei globuli rossi (Chula-RBC-12)
 
-2 dicembre 2026
+2 dicembre 2026 (rivisto il 5 dicembre)
+
+Questo documento raccoglie le **ipotesi di partenza**: quali descrittori calcolare e cosa ci si aspetta per ogni classe. Il modello vero (regressione logistica) è stato costruito sui dati del training: i descrittori che pesano di più per ogni gruppo sono in `analisi/logistica/risultati_training/descrittori_per_gruppo.txt`, riassunti in `analisi/README.md`.
 
 ## Premessa: perché combinare dimensione, forma e texture
 
 I descrittori di contorno da soli non bastano: oltre ai normociti, anche macrociti, microciti, sferociti, cellule a bersaglio e ipocromia hanno un contorno quasi circolare. Per separare tutte le classi si combinano tre famiglie di informazioni, misurate sul canale verde dopo la correzione flat-field (sfondo ≈ 200):
 
-1. **Dimensione**: area in pixel e diametro equivalente. Tutte le immagini sono acquisite a 1000x con lo stesso microscopio, quindi l'area in pixel è confrontabile tra immagini. Come riferimento si usa A_norm, l'area mediana delle cellule normali del training: un valore unico per tutto il dataset.
+1. **Dimensione**: area in pixel e diametro equivalente. Tutte le immagini sono acquisite a 1000x con lo stesso microscopio, quindi l'area in pixel è confrontabile tra immagini. Nel modello si usa l'area in pixel; in questo documento i valori attesi sono espressi rispetto ad A_norm, l'area mediana delle cellule normali del training, un valore unico per tutto il dataset.
 2. **Forma del contorno**: formfactor, roundness, compactness, aspect ratio, solidity, convexity e descrittori di Fourier.
-3. **Intensità e texture interna**: mean, deviazione standard, uniformity, entropy, skew, roughness e profilo radiale (centro contro bordo). Il pallore centrale è una regione interna più chiara; il bordo è più scuro dove lo spessore di emoglobina è maggiore.
+3. **Intensità e texture interna**: mean, deviazione standard, uniformity, entropy, skew, roughness e CenterRatio (intensità della regione centrale rispetto a tutta la cellula). Il pallore centrale è una regione interna più chiara; il bordo è più scuro dove lo spessore di emoglobina è maggiore.
 
 ## Mappa dei descrittori per classe
 
@@ -17,9 +19,9 @@ Si usano tutte le classi del dataset tranne la 10 (non categorizzate), che per d
 | Classe | Caratteristica visiva | Descrittori di forma e Fourier | Descrittori di intensità e texture |
 | --- | --- | --- | --- |
 | 0 Normale | Disco rotondo con pallore centrale equilibrato | Formfactor, roundness e compactness alti; AR ≈ 1; solidity e convexity alte; armoniche di Fourier oltre a(1) basse | Area e intensità vicine ai valori di riferimento; mean, deviazione standard ed entropy intermedie |
-| 1 Macrocita, 2 Microcita | Più grande o più piccola del normocita | Area in pixel (o Area / A_norm) e diametro equivalente; forma ancora regolare | Mean e uniformity simili al normocita. I descrittori di Fourier, normalizzati per la scala, non vedono la dimensione |
+| 1 Macrocita, 2 Microcita | Più grande o più piccola del normocita | Area in pixel (o Area / A_norm) e diametro equivalente; forma ancora regolare. I descrittori di Fourier, normalizzati per la scala, non vedono la dimensione | Mean e uniformity simili al normocita |
 | 3 Sferocita | Più compatto, pallore centrale ridotto o assente | Formfactor, compactness e solidity molto alti; AR ≈ 1; area spesso ridotta | Mean più scura; deviazione standard interna bassa |
-| 4 Cellula a bersaglio, 11 Ipocromia | Struttura interna (anello o pallore ampio) con contorno quasi tondo | Contorno quasi circolare: i descrittori di contorno da soli non bastano | Decisivi mean, deviazione standard, uniformity, entropy, skew e profilo radiale |
+| 4 Cellula a bersaglio, 11 Ipocromia | Struttura interna (anello o pallore ampio) con contorno quasi tondo | Contorno quasi circolare: i descrittori di contorno da soli non bastano | Decisivi mean, deviazione standard, uniformity, entropy, skew e CenterRatio |
 | 5 Stomatocita | Fessura centrale allungata "a bocca" | Solidity e convexity possono calare se la fessura intacca la maschera | Forte variazione interna: deviazione standard, entropy e skew alte |
 | 6 Ovalocita | Ovale, senza punta | AR > 1, roundness bassa; nei descrittori di Fourier pesa l'ellitticità, cioè \|a(−1)\|/\|a(1)\|, mentre le armoniche di asimmetria restano basse | Texture simile al normocita |
 | 12 Ellittocita | Ellisse più allungata e regolare dell'ovalocita | AR molto alto, roundness molto bassa; \|a(−1)\|/\|a(1)\| molto alto; solidity alta | Texture simile al normocita; il pallore centrale può essere poco visibile |
@@ -35,7 +37,7 @@ Entrambi sembrano "piccoli e tondi"; si distinguono per dimensione e per l'aspet
 
 - **Microcita**: area nettamente inferiore ad A_norm; conserva il pallore centrale del disco biconcavo.
 - **Sferocita**: forma più compatta, pallore centrale ridotto o assente; interno più uniforme, senza il contrasto "anello scuro + centro chiaro".
-- **Descrittori migliori**: area, roundness e formfactor; deviazione standard, entropy e uniformity interne; profilo radiale. A parità di area, il microcita ha il centro più chiaro dell'anello, lo sferocita è omogeneo.
+- **Descrittori migliori**: area, roundness e formfactor; deviazione standard, entropy e uniformity interne; CenterRatio. A parità di area, il microcita ha il centro più chiaro dell'anello, lo sferocita è omogeneo.
 
 ### Macrociti, ipocromia e cellule a bersaglio
 
@@ -47,13 +49,13 @@ Il contorno è quasi circolare in tutti e tre i casi, quindi servono area e stat
 - **Descrittori migliori**:
     - macrocita: area, solidity e convexity;
     - ipocromia: mean, uniformity e skew;
-    - cellula a bersaglio: deviazione standard, entropy, roughness e profilo radiale (picco scuro centrale, anello chiaro, bordo scuro).
+    - cellula a bersaglio: deviazione standard, entropy, roughness e CenterRatio (centro più scuro del pallore che lo circonda).
 
 ## Pacchetto di feature e uso dei descrittori di Fourier
 
 Per ogni cellula la macro calcola due blocchi di feature:
 
-- **Geometrico e spettrale**: area in pixel, diametro equivalente, formfactor, roundness, compactness, aspect ratio, solidity, convexity e descrittori di Fourier normalizzati (\|a(u)\|/\|a(1)\| per u da −8 a 8, più FDdev).
+- **Geometrico e spettrale**: area in pixel, diametro equivalente, formfactor, roundness, compactness, aspect ratio, solidity, convexity e descrittori di Fourier normalizzati (\|a(u)\|/\|a(1)\| per u da 2 a 8 e da −1 a −8, più FDdev).
 - **Fotometrico e di texture** (canale verde dentro la maschera della cellula): mean, deviazione standard, uniformity, entropy, skew, roughness e rapporto tra intensità centrale e intensità media della cellula.
 
 ### Dove i descrittori di Fourier sono utili
@@ -71,11 +73,11 @@ Descrivono le deformazioni del contorno indipendentemente da posizione, rotazion
 - **Normali, macrociti e microciti**: la normalizzazione per la scala cancella la dimensione, quindi serve l'area.
 - **Cellule a bersaglio, ipocromia e sferociti**: il contorno è quasi circolare; la differenza sta nell'intensità interna.
 
-**Strategia**: un vettore di feature misto (forma classica, Fourier, intensità e texture), oppure due fasi: prima dimensione e intensità interna, poi Fourier per le alterazioni del contorno.
+**Scelta fatta**: un unico vettore di 30 descrittori (area, forma classica, Fourier, intensità e texture; esclusi Perimeter, EquivDiam, Feret e MinFeret, che ripetono l'area), usato dalla regressione logistica (`analisi/logistica/METODO.md`).
 
 ## Valori attesi per classe
 
-Questi intervalli sono **ipotesi a priori**, non misure: i vincoli veri si ricavano dai dati di training, ed è uno dei risultati del progetto. L'area è espressa come Area / A_norm, con A_norm = area mediana delle cellule normali del training (un unico valore per tutto il dataset). I valori di mean si riferiscono al canale verde dopo il flat-field (sfondo ≈ 200).
+Questi intervalli sono **ipotesi a priori**, non misure, e non sono stati usati come regole: il modello è stato costruito direttamente sui dati del training. L'area è espressa come Area / A_norm, con A_norm = area mediana delle cellule normali del training (un unico valore per tutto il dataset). I valori di mean si riferiscono al canale verde dopo il flat-field (sfondo ≈ 200).
 
 ### Dimensione e forma
 

@@ -1,13 +1,15 @@
 # Criteri di esclusione delle cellule
 
-Per definire gli intervalli dei descrittori di ogni gruppo usiamo solo cellule di cui conosciamo con certezza il gruppo e il cui contorno descrive davvero quella cellula. Una cellula entra nel training (`cells_good.csv`) solo se soddisfa entrambe le condizioni; le altre si scartano per uno dei sei motivi qui sotto.
+Il documento ha due parti: quali cellule si scartano nel **training** e perché (fino a "Un limite che resta"), e come si contano le etichette nel **test** (le ultime due sezioni).
+
+Per costruire il modello che riconosce i gruppi (la regressione logistica, `analisi/logistica/`) usiamo solo cellule di cui conosciamo con certezza il gruppo e il cui contorno descrive davvero quella cellula. Una cellula entra nel training (`cells_good.csv`) solo se soddisfa entrambe le condizioni; le altre si scartano per uno dei sei motivi qui sotto.
 
 Le due condizioni rispondono a due domande diverse:
 
 - **La classe è affidabile?** Se non sappiamo a quale gruppo appartiene la cellula, o se il gruppo non ha una forma propria, la cellula non può insegnare niente su quel gruppo.
 - **I descrittori sono affidabili?** Se il contorno contiene più di una cellula, è tagliato o è sporcato da qualcos'altro, i descrittori misurano un oggetto che non è la cellula etichettata.
 
-Una cellula scartata nel training non è un errore della pipeline: è un esempio che non useremmo per costruire le regole. Includerlo allargherebbe gli intervalli dei descrittori e li farebbe sovrapporre tra i gruppi.
+Una cellula scartata nel training non è un errore della pipeline: è un esempio che non useremmo per costruire il modello. Includerlo insegnerebbe al modello valori dei descrittori che quel gruppo non ha, e renderebbe i gruppi più difficili da separare.
 
 ## I motivi di scarto
 
@@ -22,9 +24,9 @@ La cellula non contiene nessun punto di Chula.
 
 L'ematologo di Chula l'ha etichettata come "uncategorised".
 
-- **Perché si scarta:** non è un tipo di globulo rosso ma un contenitore per tutto ciò che non rientra negli altri gruppi: soprattutto cellule sovrapposte o appoggiate, cellule piegate e forme irregolari. Non ha una forma comune, quindi non esiste un intervallo di descrittori che la descriva.
-- **Cosa succederebbe tenendola:** i suoi intervalli sarebbero larghissimi e si sovrapporrebbero a quelli di tutti gli altri gruppi.
-- **Nel test:** una cellula di classe 10 dovrebbe finire tra le "ignote", perché non rispetta i criteri di nessun gruppo. È un controllo utile della bontà dei criteri.
+- **Perché si scarta:** non è un tipo di globulo rosso ma un contenitore per tutto ciò che non rientra negli altri gruppi: soprattutto cellule sovrapposte o appoggiate, cellule piegate e forme irregolari. Non ha una forma comune, quindi non ci sono valori tipici dei descrittori che la descrivano.
+- **Cosa succederebbe tenendola:** come tredicesimo gruppo coprirebbe le forme di tutti gli altri e li confonderebbe tra loro.
+- **Nel test:** una cellula di classe 10 dovrebbe finire tra le "ignote", perché non somiglia abbastanza a nessun gruppo. È un controllo utile della bontà del modello.
 
 ### 3. Cellule unite
 
@@ -78,7 +80,7 @@ Due cellule unite in un solo contorno con una sola etichetta non si possono rico
 
 ## Training e test trattano gli scarti in modo diverso
 
-Nel training scartiamo tutto ciò che renderebbe incerti la classe o i descrittori, perché vogliamo regole costruite su esempi puliti. Nel test invece misuriamo come si comporta la pipeline completa, quindi:
+Nel training scartiamo tutto ciò che renderebbe incerti la classe o i descrittori, perché vogliamo un modello costruito su esempi puliti. Nel test invece misuriamo come si comporta la pipeline completa, quindi:
 
 | Motivo | Training | Test |
 | --- | --- | --- |
@@ -96,7 +98,7 @@ Così le efficienze del test tengono conto di tutti gli errori della pipeline, e
 
 Questi criteri valgono **per la fase di test** e sono stati fissati il 5/12/2026, prima di applicare il modello al test. Non si cambiano dopo aver visto i risultati. Il metodo scelto è la regressione logistica (`analisi/logistica/`).
 
-1. **Etichette snapped: contate come trovate.** Un'etichetta snapped cade 1–5 pixel fuori dal contorno, quasi sempre perché l'ematologo ha cliccato sul bordo della cellula; la segmentazione ha comunque trovato un oggetto lì. Quindi non è un errore di segmentazione: l'oggetto collegato viene classificato come le altre cellule trovate. Se l'oggetto è un frammento (succede con le cellule pallide), con ogni probabilità viene classificato male, e l'errore compare come errore di identificazione. Nel training invece le snapped si scartano per un altro motivo: lì servono descrittori sicuri per costruire le regole.
+1. **Etichette snapped: contate come trovate.** Un'etichetta snapped cade 1–5 pixel fuori dal contorno, quasi sempre perché l'ematologo ha cliccato sul bordo della cellula; la segmentazione ha comunque trovato un oggetto lì. Quindi non è un errore di segmentazione: l'oggetto collegato viene classificato come le altre cellule trovate. Se l'oggetto è un frammento (succede con le cellule pallide), con ogni probabilità viene classificato male, e l'errore compare come errore di identificazione. Nel training invece le snapped si scartano per un altro motivo: lì servono descrittori sicuri per costruire il modello.
 2. **Classe 10: controllo.** Le cellule di classe 10 ("uncategorised") non hanno un gruppo giusto, quindi non entrano nelle efficienze dei 12 gruppi. Si conta quante finiscono tra le ignote: più sono, meglio il modello riconosce ciò che non somiglia a nessun gruppo. Se vengono assegnate a un gruppo, contano come errori nella purezza di quel gruppo. Poiché il modello è costruito sui 12 gruppi e tende ad assegnare ogni cellula al più simile, è normale che molte vengano assegnate a qualche gruppo.
 3. **Soglia per l'ignota: 0,4, uguale per tutti i gruppi.** Il modello dà a ogni cellula una probabilità per ciascun gruppo e la assegna al più probabile. Se la probabilità più alta è sotto 0,4, la cellula è ignota. La soglia è stata scelta sul training ed è salvata in `analisi/logistica/risultati_training/modello_logistico.json`.
 4. **Segmentazione: quella della v2, senza la correzione delle cellule pallide.** La correzione è stata provata (ogni pezzo di anello chiuso e riempito da solo), ma migliora i risultati di circa mezzo punto: non vale la complessità in più. Le cellule pallide perse restano un limite noto, da citare nel paper.

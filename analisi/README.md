@@ -1,54 +1,32 @@
 # Analisi: dai descrittori ai gruppi
 
-Questa cartella contiene due modi diversi di usare i descrittori delle cellule buone (`results/train/cells_good.csv`) per riconoscere il gruppo di Chula. Li teniamo uno accanto all'altro per confrontarli; se alla fine ne scegliamo uno, l'altro si cancella e resta comunque nella storia di git.
+Il metodo scelto per riconoscere il gruppo di Chula dai descrittori delle cellule buone (`results/train/cells_good.csv`) è la **regressione logistica**: per ogni gruppo un punteggio, somma pesata di tutti i descrittori, trasformato in una probabilità. È in `logistica/`, con lo script, un `METODO.md` che spiega come funziona e la cartella `risultati_training/` con le tabelle e il modello da applicare al test.
 
-| Cartella | Metodo | Come si legge il risultato |
-| --- | --- | --- |
-| `range/` | **Metodo dei range** ("semplice"): per ogni gruppo 3 descrittori più l'Area, ciascuno con un intervallo | "gruppo 7 → FDm2 tra a e b, Area tra c e d, …" |
-| `logistica/` | **Regressione logistica**: per ogni gruppo un punteggio, somma pesata di tutti i descrittori | una tabella di pesi: quali descrittori spingono verso ogni gruppo |
+**Attenzione:** efficienze, purezze e matrice di migrazione in `logistica/risultati_training/prestazioni_training.txt` sono **stime sul training, solo per farsi un'idea**. Non sono i risultati del progetto: quelli verranno dall'applicazione del modello al test, con le regole scritte in `roadmap/Criteri_di_esclusione.md` (sezione "Regole della fase di test"). Lo script non produce grafici: quali fare è un punto aperto.
 
-Ogni cartella contiene lo script, un `METODO.md` che spiega come funziona e la cartella `risultati_training/` con tabelle e regole.
+## Come si lancia
 
-**Attenzione:** efficienze, purezze e matrici di migrazione in `risultati_training/` (file `prestazioni_training.txt`) sono **stime sul training, solo per farsi un'idea** e confrontare i due metodi. Non sono i risultati del progetto: quelli verranno dall'applicazione delle regole al test. Gli script non producono grafici: quali fare è un punto aperto.
-
-## Come si lanciano
-
-Dalla cartella principale del progetto. Gli script leggono `results/train/cells_good.csv`, che è già nel repository: non serve far girare la macro.
+Dalla cartella principale del progetto. Lo script legge `results/train/cells_good.csv`, che è già nel repository: non serve far girare la macro.
 
 ```
-python3 analisi/range/estrai_range_descrittori.py
 python3 analisi/logistica/regressione_logistica.py
 ```
 
-Su Windows: `py` al posto di `python3`. Servono pandas e numpy (`pip install pandas numpy`). Ognuno impiega meno di un minuto.
+Su Windows: `py` al posto di `python3`. Servono pandas e numpy (`pip install pandas numpy`). Impiega meno di un minuto.
 
-## Confronto sul training (stima, non risultato finale)
+## Perché la regressione logistica
 
-Entrambi gli script misurano efficienza e purezza di ogni gruppo anche **su vetrini mai visti**: le immagini di training sono divise in 5 parti, a blocchi di 5 immagini consecutive (un vetrino sta tutto in una parte); il metodo viene costruito su 4 parti e provato sulla quinta, a turno. È la stima più onesta di cosa aspettarsi dal test, senza toccare il test. Questi sono i numeri dei file `prestazioni_training.txt`, colonne "vetrini nuovi":
+Abbiamo confrontato due metodi sulle stesse cellule buone, con la stessa prova su vetrini del training mai visti dal metodo (le immagini di training divise in 5 parti a blocchi di 5 immagini consecutive; il metodo costruito su 4 parti e provato sulla quinta, a turno):
 
-| Gruppo | Range: efficienza | Range: purezza | Logistica: efficienza | Logistica: purezza |
-| --- | ---: | ---: | ---: | ---: |
-| 0 Normale | 36,5% | 63,1% | 41,7% | 88,3% |
-| 1 Macrocita | 68,2% | 43,3% | 89,9% | 57,7% |
-| 2 Microcita | 56,7% | 25,8% | 76,8% | 36,1% |
-| 3 Sferocita | 51,8% | 91,7% | 81,6% | 88,1% |
-| 4 Bersaglio | 48,5% | 33,6% | 57,0% | 79,9% |
-| 5 Stomatocita | 41,7% | 53,9% | 67,6% | 56,6% |
-| 6 Ovalocita | 45,5% | 52,9% | 63,9% | 75,7% |
-| 7 Dacriocita | 32,3% | 27,5% | 79,5% | 56,1% |
-| 8 Burr cell | 35,4% | 26,9% | 68,9% | 66,3% |
-| 9 Schistocita | 62,9% | 35,9% | 66,0% | 60,5% |
-| 11 Ipocromia | 30,0% | 15,9% | 70,0% | 51,7% |
-| 12 Ellittocita | 44,4% | 62,4% | 84,2% | 74,5% |
-| **Media** | **46,2%** | **44,4%** | **70,6%** | **65,9%** |
+| Metodo | Efficienza media | Purezza media | Ignote |
+| --- | ---: | ---: | ---: |
+| Metodo dei range: per ogni gruppo 3 descrittori più l'Area, ciascuno con un intervallo (proposto dal gruppo) | 46,2% | 44,4% | 5,8% |
+| **Regressione logistica** | **70,6%** | **65,9%** | 11,1% |
 
-Cellule ignote: 5,8% con i range, 11,1% con la regressione logistica. F1 medio: 0,43 con i range, 0,66 con la regressione logistica.
+Il metodo dei range è più semplice da leggere ("gruppo 7 → FDm2 tra a e b, Area tra c e d, …"), ma ogni regola è una "scatola" su pochi descrittori e non sfrutta le loro combinazioni: gruppi che differiscono soprattutto per il pallore interno (Normale, Stomatocita, Ipocromia, Bersaglio) si separano male. La regressione logistica usa tutti i descrittori insieme, migliora efficienza e purezza di circa 20–25 punti e resta spiegabile con una tabella di pesi per gruppo.
 
-- **Efficienza:** delle cellule di un gruppo, quante vengono assegnate al gruppo giusto.
-- **Purezza:** delle cellule assegnate a un gruppo, quante lo sono davvero. Dipende anche da quante cellule ci sono di ogni gruppo: nei gruppi piccoli bastano pochi errori dei gruppi grandi per abbassarla.
-
-Questi numeri riguardano solo l'identificazione delle cellule buone. Nel test l'efficienza totale terrà conto anche delle cellule perse o unite dalla segmentazione.
+Il metodo dei range è stato tolto dal progetto il 5/12/2026. Script, spiegazione e risultati restano nella storia di git, all'etichetta `prima-del-lavoro-autonomo` (cartella `analisi/range/`).
 
 ## Prossimo passo
 
-Applicare al test, una volta sola e senza ritocchi, le regole ottenute su tutto il training: `range/risultati_training/descrittori_range_per_classe.csv` per i range, `logistica/risultati_training/modello_logistico.json` per la regressione logistica. Prima serve la macro di test (vedi `roadmap/Piano_di_lavoro.md`).
+Applicare al test, una volta sola e senza ritocchi, il modello ottenuto su tutto il training (`logistica/risultati_training/modello_logistico.json`). Prima servono la macro di test e lo script di valutazione (vedi `roadmap/Piano_di_lavoro.md`).

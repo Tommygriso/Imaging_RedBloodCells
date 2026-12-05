@@ -58,6 +58,13 @@ Sulle cellule buone del training abbiamo costruito le regole per riconoscere i g
 
 Se alla fine ne terremo uno solo, l'altro si cancella: resterà recuperabile da questa versione.
 
+## Lavoro in autonomia (dal 5/12/2026, non ancora pubblicato)
+
+Dal commit con l'etichetta `prima-del-lavoro-autonomo` (uguale al `main` su GitHub del 4/12) il lavoro prosegue sul ramo `lavoro-autonomo`, un commit per ogni cambiamento:
+
+- **metodo scelto: regressione logistica.** Sui vetrini mai visti del training dà circa 71% di efficienza e 66% di purezza, contro 46% e 44% del metodo dei range. La cartella `analisi/range/` è stata tolta; si recupera dall'etichetta `prima-del-lavoro-autonomo`;
+- **regole della fase di test fissate prima di applicare il modello** (`roadmap/Criteri_di_esclusione.md`): snapped contate come trovate, classe 10 come controllo, soglia per l'ignota 0,4, segmentazione della v2 senza la correzione delle cellule pallide. La correzione è stata provata: recupera circa un terzo delle cellule pallide perse, ma migliora i risultati di circa mezzo punto.
+
 ## Etichette su GitHub
 
 Le etichette `v1` (commit `804cdaa`) e `v2` (commit `3d0495f`) si creano dalla pagina del repository: *Releases* → *Draft a new release* → *Choose a tag*, si scrive il nome (`v1` o `v2`), si sceglie come *Target* il commit indicato e si pubblica.

@@ -11,14 +11,14 @@ Progetto di Image Processing (laurea magistrale): riconoscimento dei tipi di glo
 - **Rifare tutto da zero:** le sezioni *Installazione* e *Far girare la macro di training* qui sotto.
 - **Cosa fa la macro:** `Macros/README.md`. **Come leggere i risultati:** `results/README.md`.
 - **Perché alcune cellule si scartano:** `roadmap/Criteri_di_esclusione.md`.
-- **Come si passa dai descrittori ai gruppi, in due modi a confronto:** `analisi/README.md`.
+- **Come si passa dai descrittori ai gruppi (regressione logistica):** `analisi/README.md`.
 
 ## Cosa c'è già nel repository
 
 **I risultati sono già inclusi**: per guardarli, analizzarli o far girare gli script di `analisi/` non serve scaricare il dataset né far girare la macro.
 
 - `results/train/`: i risultati della macro di training sulle 449 immagini di training (`cells_good.csv`, `cells_discarded.csv`, `cells_all.csv`, `labels.csv`, `summary.csv`, `riepilogo_scarti.txt`);
-- `analisi/range/risultati_training/` e `analisi/logistica/risultati_training/`: tabelle e regole dei due metodi;
+- `analisi/logistica/risultati_training/`: tabelle e modello della regressione logistica;
 - codice, macro, maschera del bastoncino e documenti.
 
 **Non sono nel repository**, perché pesano troppo o si rigenerano:
@@ -58,9 +58,8 @@ Imaging_RedBloodCells/
 │   ├── make_fiber_mask.py    come è stata ottenuta la maschera (non serve lanciarlo)
 │   ├── macro_segmentation.txt  macro di partenza del corso, tenuta solo come riferimento
 │   └── README.md             cosa fa la macro, passo per passo
-├── analisi/                  dai descrittori ai gruppi, in due modi (vedi analisi/README.md)
-│   ├── README.md             confronto tra i due metodi
-│   ├── range/                metodo dei range: script, METODO.md, risultati_training/
+├── analisi/                  dai descrittori ai gruppi (vedi analisi/README.md)
+│   ├── README.md             metodo scelto e perché
 │   └── logistica/            regressione logistica: script, METODO.md, risultati_training/
 ├── results/
 │   ├── README.md             come leggere i file dei risultati
@@ -157,7 +156,7 @@ Dettagli sulla macro in `Macros/README.md`, sui file prodotti in `results/README
 
 ### Prossimi passi
 
-Con `results/train/cells_good.csv` si costruiscono le regole per riconoscere i gruppi, in due modi a confronto: vedi `analisi/README.md`. Poi la macro di test e l'applicazione delle regole al test: vedi `roadmap/Piano_di_lavoro.md`.
+Con `results/train/cells_good.csv` si costruisce il modello per riconoscere i gruppi (regressione logistica): vedi `analisi/README.md`. Poi la macro di test e l'applicazione del modello al test: vedi `roadmap/Piano_di_lavoro.md`.
 
 ## Classi di Chula-RBC-12
 

@@ -22,7 +22,7 @@ p_c = exp(punteggio_c) / Σ_k exp(punteggio_k)
 
 Più un punteggio è alto rispetto agli altri, più la probabilità di quel gruppo è vicina a 1.
 
-**4. Assegnazione.** La cellula va al gruppo con la probabilità più alta. Se la probabilità più alta è sotto una soglia, la cellula è **ignota**, come nel metodo dei range.
+**4. Assegnazione.** La cellula va al gruppo con la probabilità più alta. Se la probabilità più alta è sotto una soglia, la cellula è **ignota**: l'assegnazione non è mai forzata.
 
 ## Come si imparano i pesi
 
@@ -51,7 +51,7 @@ Attenzione: tra descrittori molto correlati (per esempio StdDev e Roughness, o R
 
 ## Come si valuta
 
-Come per il metodo dei range, in `prestazioni_training.txt`:
+In `prestazioni_training.txt`:
 
 - **sul training:** modello costruito e giudicato sulle stesse cellule, quindi ottimista;
 - **su vetrini mai visti:** le immagini di training sono divise in 5 parti, a blocchi di 5 immagini consecutive. Si rifà tutto (standardizzazione, pesi, soglia) su 4 parti e lo si prova sulla quinta, a turno. È la stima di cosa aspettarsi dal test.
@@ -75,4 +75,4 @@ Lo script **non produce grafici**: quali grafici fare (per scegliere i descritto
 - **Pregi:** usa tutti i descrittori insieme, quindi distingue anche gruppi che differiscono per una combinazione di caratteristiche; classifica molto meglio del metodo dei range; resta spiegabile con una tabella di pesi; dà una probabilità, quindi può dichiarare una cellula ignota.
 - **Limiti:** la regola non si scrive come "descrittore tra a e b", ma come somma pesata; i pesi dei descrittori correlati sono difficili da interpretare uno per uno; i confini tra i gruppi sono dritti (lineari), quindi metodi più complessi possono fare ancora un po' meglio.
 
-Per il confronto con il metodo semplice vedi `analisi/range/METODO.md`.
+Il confronto con il metodo dei range, provato e poi tolto, è in `analisi/README.md`.

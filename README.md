@@ -18,6 +18,7 @@ Progetto di Image Processing (laurea magistrale): riconoscimento dei tipi di glo
 **I risultati sono già inclusi**: per guardarli, analizzarli o far girare gli script di `analisi/` non serve scaricare il dataset né far girare la macro.
 
 - `results/train/`: i risultati della macro di training sulle 449 immagini di training (`cells_good.csv`, `cells_discarded.csv`, `cells_all.csv`, `labels.csv`, `summary.csv`, `riepilogo_scarti.txt`);
+- `results/test/`: gli stessi file per le 172 immagini di test, prodotti dalla stessa macro;
 - `analisi/logistica/risultati_training/`: tabelle e modello della regressione logistica;
 - codice, macro, maschera del bastoncino e documenti.
 

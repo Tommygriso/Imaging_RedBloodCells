@@ -1,7 +1,7 @@
 # Risultati
 
 - `train/`: risultati della macro di training (`Macros/rbc_training.ijm`) sulle immagini di `split/train`.
-- `test/`: risultati della macro di test sulle immagini di `split/test` (più avanti).
+- `test/`: risultati della **stessa macro** (`Macros/rbc_training.ijm`) sulle 172 immagini di `split/test`. Si usa la stessa macro perché segmentazione e descrittori devono essere identici a quelli del training. I file sono gli stessi di `train/`, ma nel test si usano solo `cells_all.csv` e `labels.csv`, che legge lo script di valutazione (`analisi/logistica/valuta_test.py`); `cells_good.csv` e `cells_discarded.csv` non servono, e `riepilogo_scarti.txt` dice quante cellule del test sono escluse e perché. Come si contano le etichette nel test: `roadmap/Criteri_di_esclusione.md`, sezione "Regole della fase di test".
 - `Old results/`: risultati delle versioni precedenti, solo sul computer di chi li ha prodotti (non sono su GitHub; vedi `VERSIONI.md`).
 
 I file `.csv` si aprono con Excel, Numbers o Python (pandas). Con Excel in italiano usare **Dati > Da testo/CSV** con separatore "virgola" e separatore decimale "punto".

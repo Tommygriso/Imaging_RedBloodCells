@@ -1,0 +1,28 @@
+STEP 5 - Collegamento con le etichette di Chula
+Immagine: 22.jpg (640 x 480 pixel)
+Ogni riga: chiave = valore   (spiegazione)
+
+etichette = 98   (punti nel file 22.txt)
+etichette_dentro_una_cellula = 97   (punto azzurro)
+etichette_snapped = 1   (cerchio arancione: fuori dal contorno, entro 5 px da una cellula)
+etichette_non_trovate = 0   (cerchio rosso: nessuna cellula entro 5 px)
+cellule = 110
+cellule_con_1_etichetta = 98   (contorno verde)
+cellule_senza_etichetta = 12   (contorno giallo: non si possono giudicare)
+cellule_con_piu_etichette = 0   (contorno magenta: cellule unite dalla segmentazione)
+
+Esito delle etichette (come la colonna outcome di labels.csv):
+found = 81   (in una cellula con una sola etichetta, non sul bordo)
+edge = 17   (in una cellula che tocca il bordo)
+merged = 0   (in una cellula con altre etichette, non sul bordo)
+not_found = 0
+
+Etichette per classe:
+classe_0 = 84   (Normale)
+classe_1 = 1   (Macrocita)
+classe_2 = 2   (Microcita)
+classe_3 = 1   (Sferocita)
+classe_5 = 6   (Stomatocita)
+classe_6 = 2   (Ovalocita)
+classe_10 = 1   (Non categorizzata)
+classe_11 = 1   (Ipocromia)

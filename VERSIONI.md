@@ -67,8 +67,9 @@ Parte dal commit con l'etichetta `prima-del-lavoro-autonomo` (uguale al `main` s
 - **Test**: la stessa macro del training è stata fatta girare sulle 172 immagini di test (`results/test`) e il modello è stato applicato una volta sola con `analisi/logistica/valuta_test.py`. Medie sui 12 gruppi: efficienza di segmentazione 99,1%, di identificazione 65,1%, totale 64,6%, purezza 65,0% (dettaglio in `analisi/logistica/risultati_test/`, riassunto in `analisi/README.md`).
 - **Grafici dei risultati sul test** (`analisi/logistica/grafici_test.py`, spiegati in `analisi/logistica/GRAFICI.md`): matrice di migrazione, efficienza e purezza per gruppo, motivi degli errori e descrittori responsabili delle confusioni.
 - **Documenti** rivisti per la versione finale.
+- **Passaggi della macro per il paper** (`passaggi_macro/`): la macro divisa in 7 step da un membro del gruppo, poi sistemata. Ogni step salva le immagini intermedie e un file con i valori della sua tecnica, su due immagini di esempio (22 e 27) incluse nella cartella, senza chiedere niente. Uno step nuovo mostra come si misurano i descrittori. `verifica.py` controlla che gli step diano esattamente i risultati della macro principale.
 
-Restano da fare le immagini degli step della segmentazione per il paper, lo zip con le immagini `qc` della v1 da allegare alla release `v1` e la pubblicazione (`roadmap/Piano_di_lavoro.md`).
+Restano da fare lo zip con le immagini `qc` della v1 da allegare alla release `v1` e la pubblicazione (`roadmap/Piano_di_lavoro.md`).
 
 ## Etichette su GitHub
 

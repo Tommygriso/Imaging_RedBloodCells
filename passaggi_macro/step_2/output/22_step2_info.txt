@@ -1,0 +1,14 @@
+STEP 2 - Segmentazione: soglia di Otsu e Fill Holes
+Immagine: 22.jpg (640 x 480 pixel)
+Ogni riga: chiave = valore   (spiegazione)
+
+soglia_otsu = 176   (livelli 0..soglia = cellula; nella macro e' otsu_threshold)
+pixel_sotto_soglia = 111553 (36.3%)   (pixel classificati come cellula dalla soglia)
+pixel_maschera_otsu = 111553 (36.3%)   (bianchi dopo Convert to Mask)
+pixel_maschera_fill_holes = 123375 (40.2%)   (bianchi dopo Fill Holes)
+pixel_aggiunti_fill_holes = 11822   (pallori centrali riempiti)
+buchi_riempiti = 130   (zone chiuse riempite (di solito il pallore centrale di una cellula))
+oggetti_totali = 121   (oggetti separati nella maschera, di ogni area)
+area_minima_per_mediana_px = 200   (gli oggetti piu' piccoli non contano per la mediana)
+oggetti_per_mediana = 91
+area_mediana_px = 1211   (area tipica di una cellula in questa immagine; nella macro e' median_area_px)

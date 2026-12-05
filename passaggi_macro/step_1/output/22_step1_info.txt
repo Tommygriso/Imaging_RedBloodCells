@@ -1,0 +1,22 @@
+STEP 1 - Pre-elaborazione: canale verde e correzione flat-field
+Immagine: 22.jpg (640 x 480 pixel)
+Ogni riga: chiave = valore   (spiegazione)
+
+rolling_ball_raggio_px = 50   (raggio della sfera che stima lo sfondo)
+verde_picco = 132   (livello piu' frequente del canale verde = sfondo; nella macro e' bg_peak_green)
+verde_min = 49
+verde_max = 148
+verde_media = 122.80
+sfondo_min = 84   (sfondo stimato: zona piu' scura)
+sfondo_max = 146   (sfondo stimato: zona piu' chiara)
+sfondo_media = 135.19
+sfondo_percentile_2 = 128
+sfondo_percentile_98 = 142
+sfondo_variazione = 10.4%   ((98 - 2 percentile) / media: quanto e' disuniforme l'illuminazione, senza i pixel estremi (es. bastoncino))
+flat_formula = verde / sfondo x 200   (poi convertita a 8 bit su 0-255)
+flat_picco = 197   (dopo la correzione lo sfondo sta intorno a 200 in tutta l'immagine)
+flat_min = 73
+flat_max = 213
+flat_media = 181.54
+
+La macro tiene anche una copia dell'immagine corretta (intens) per le misure di intensita' dei descrittori: e' identica a step1c.

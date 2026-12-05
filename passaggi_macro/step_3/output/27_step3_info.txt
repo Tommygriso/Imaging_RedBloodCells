@@ -1,0 +1,11 @@
+STEP 3 - Separazione delle cellule a contatto (watershed sugli ammassi)
+Immagine: 27.jpg (640 x 480 pixel)
+Ogni riga: chiave = valore   (spiegazione)
+
+area_mediana_px = 1310   (dallo step 2)
+soglia_ammasso_px = 1965   (1.5 x area mediana: oltre questa area un oggetto e' un ammasso)
+oggetti_singoli = 191   (oggetti sotto la soglia, lasciati come sono)
+ammassi = 20   (oggetti sopra la soglia, passati al watershed)
+pezzi_dopo_watershed = 105   (oggetti in cui sono stati divisi gli ammassi)
+pixel_di_taglio = 1226   (linee di 1 pixel tracciate dal watershed)
+oggetti_maschera_finale = 296   (singoli + pezzi, prima del filtro sull'area dello step 4)

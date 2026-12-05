@@ -1,0 +1,14 @@
+STEP 4 - Oggetti finali: filtro sull'area, bordo, bastoncino
+Immagine: 27.jpg (640 x 480 pixel)
+Ogni riga: chiave = valore   (spiegazione)
+
+area_mediana_px = 1310   (dallo step 2)
+area_minima_px = 197   (0.15 x mediana: sotto e' un frammento o sporco)
+area_massima_px = 3930   (3 x mediana: sopra e' un ammasso rimasto unito o il bastoncino)
+oggetti_tenuti = 134   (sono le cellule della macro: nella macro e' n_cells)
+scartati_troppo_piccoli = 162   (in rosso nell'immagine)
+scartati_troppo_grandi = 0   (in rosso nell'immagine)
+cellule_sul_bordo = 20   (nella macro e' n_cells_edge)
+immagine_con_bastoncino = 1   (1 = immagine tra 1 e 49, maschera applicata)
+cellule_sul_bastoncino = 9   (nella macro e' n_cells_fiber)
+cellule_su_bordo_e_bastoncino = 2   (nell'immagine sono blu: prevale il bordo)

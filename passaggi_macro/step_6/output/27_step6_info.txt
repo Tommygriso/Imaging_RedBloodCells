@@ -1,0 +1,22 @@
+STEP 6 - Motivo di scarto di ogni cellula
+Immagine: 27.jpg (640 x 480 pixel)
+Ogni riga: chiave = valore   (spiegazione)
+
+cellule = 134
+buone = 83 (61.9%)   (contorno verde: entrano nel training)
+
+Scartate, per primo motivo (ordine di priorita'):
+senza_etichetta = 31   (contorno giallo)
+classe_10 = 1   (contorno bianco)
+unite = 6   (contorno magenta)
+bordo = 5   (contorno blu)
+bastoncino = 3   (contorno azzurro)
+snapped = 5   (contorno arancione)
+
+Cellule con ciascun problema, anche insieme ad altri:
+senza_etichetta = 31
+classe_10 = 1
+unite = 6
+bordo = 20
+bastoncino = 9
+snapped = 9

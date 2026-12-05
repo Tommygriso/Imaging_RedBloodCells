@@ -19,6 +19,7 @@ Progetto di Image Processing (laurea magistrale): riconoscimento dei tipi di glo
     - Guarda `split/report.txt`: 449 immagini di training e 172 di test, ogni classe tra il 73% e il 76% nel training.
 4. **Capire la macro prima di lanciarla.**
     - `Macros/README.md`: cosa fa, passo per passo, e come calcola ogni descrittore.
+    - `passaggi_macro/README.md`: la stessa macro divisa in 7 step, con le immagini intermedie e i valori di ogni tecnica (flat-field, Otsu, Fill Holes, watershed, filtri, etichette, descrittori) su due immagini di esempio. Si lancia con `passaggi_macro/esegui_tutti.ijm`, senza scegliere niente; gli output sono già nel repository.
     - `roadmap/Descrittori_globuli_rossi.md`: perché proprio quei descrittori (ipotesi di partenza).
     - `roadmap/Criteri_di_esclusione.md`, fino a "Un limite che resta": quali cellule si scartano nel training e perché.
 5. **Far girare la macro sul training.**
@@ -88,6 +89,11 @@ Imaging_RedBloodCells/
 │   ├── make_fiber_mask.py    come è stata ottenuta la maschera (non serve lanciarlo)
 │   ├── macro_segmentation.txt  macro di partenza del corso, tenuta solo come riferimento
 │   └── README.md             cosa fa la macro, passo per passo
+├── passaggi_macro/           la macro divisa in 7 step, con immagini e valori di ogni passo (per il paper)
+│   ├── README.md             cosa mostra ogni step e come si lancia
+│   ├── esegui_tutti.ijm      lancia tutti gli step; step_1/ … step_7/ con macro e output
+│   ├── verifica.py           controlla che gli step diano gli stessi risultati della macro
+│   └── immagini/             le immagini 22 e 27 con le loro etichette
 ├── analisi/                  dai descrittori ai gruppi
 │   ├── README.md             metodo scelto, come si lanciano gli script, risultati sul test
 │   └── logistica/
@@ -201,7 +207,7 @@ Dettagli sulla macro in `Macros/README.md`, sui file prodotti in `results/README
 
 Il modello (regressione logistica, costruito sulle cellule buone del training) è stato applicato una volta sola alle 172 immagini di test. Medie sui 12 gruppi: efficienza di segmentazione 99,1%, di identificazione 65,1%, totale 64,6%, purezza 65,0%. La segmentazione trova quasi tutte le cellule; gli errori sono quasi tutti di identificazione, soprattutto tra gruppi simili (Ellittocita e Ovalocita; Bersaglio, Stomatocita e Ipocromia). Dettagli in `analisi/README.md`.
 
-Restano da fare le immagini degli step della segmentazione per il paper, lo zip con le immagini `qc` della v1 da allegare alla release `v1` e la pubblicazione della versione finale: vedi `roadmap/Piano_di_lavoro.md`.
+Restano da fare lo zip con le immagini `qc` della v1 da allegare alla release `v1` e la pubblicazione della versione finale: vedi `roadmap/Piano_di_lavoro.md`.
 
 ## Classi di Chula-RBC-12
 

@@ -59,4 +59,4 @@ I quattro grafici dei risultati (matrice di migrazione, efficienza e purezza per
 
 ## Cosa resta da fare
 
-Le immagini degli step della segmentazione per il paper, lo zip con le immagini `qc` della v1 da allegare alla release `v1` e la pubblicazione su GitHub (vedi `roadmap/Piano_di_lavoro.md`).
+Lo zip con le immagini `qc` della v1 da allegare alla release `v1` e la pubblicazione su GitHub (vedi `roadmap/Piano_di_lavoro.md`).

@@ -15,19 +15,6 @@ python3 analisi/logistica/valuta_test.py               # lo applica al test (res
 
 Su Windows: `py` al posto di `python3`. Servono pandas e numpy (`pip install pandas numpy`). Ognuno impiega meno di un minuto. Il secondo script è spiegato in `logistica/METODO.md`, sezione "Valutazione sul test".
 
-## Perché la regressione logistica
-
-Abbiamo confrontato due metodi sulle stesse cellule buone, con la stessa prova su vetrini del training mai visti dal metodo (le immagini di training divise in 5 parti a blocchi di 5 immagini consecutive; il metodo costruito su 4 parti e provato sulla quinta, a turno):
-
-| Metodo | Efficienza media | Purezza media | Ignote |
-| --- | ---: | ---: | ---: |
-| Metodo dei range: per ogni gruppo 3 descrittori più l'Area, ciascuno con un intervallo (proposto dal gruppo) | 46,2% | 44,4% | 5,8% |
-| **Regressione logistica** | **70,6%** | **65,9%** | 11,1% |
-
-Il metodo dei range è più semplice da leggere ("gruppo 7 → FDm2 tra a e b, Area tra c e d, …"), ma ogni regola è una "scatola" su pochi descrittori e non sfrutta le loro combinazioni: gruppi che differiscono soprattutto per il pallore interno (Normale, Stomatocita, Ipocromia, Bersaglio) si separano male. La regressione logistica usa tutti i descrittori insieme, migliora efficienza e purezza di circa 20–25 punti e resta spiegabile con una tabella di pesi per gruppo.
-
-Il metodo dei range è stato tolto dal progetto il 5/12/2026. Script, spiegazione e risultati restano nella storia di git, all'etichetta `prima-del-lavoro-autonomo` (cartella `analisi/range/`).
-
 ## Risultati sul test
 
 Il modello costruito sul training è stato applicato una volta sola alle 172 immagini di test, senza ritocchi (5/12/2026). Il dettaglio è in `logistica/risultati_test/` (`riepilogo_test.txt` per leggerlo, i `.csv` per elaborarlo). Medie sui 12 gruppi:

@@ -8,7 +8,7 @@ Per ogni gruppo si calcola un punteggio come somma pesata di **tutti** i descrit
 
 ## Come funziona
 
-**1. Descrittori sulla stessa scala.** I descrittori hanno unità molto diverse (l'Area vale centinaia di pixel, la Convexity è vicina a 1). Ognuno viene standardizzato: z = (valore − media) / deviazione standard, con media e deviazione standard calcolate sul training. Si usano gli stessi 30 descrittori del metodo dei range.
+**1. Descrittori sulla stessa scala.** I descrittori hanno unità molto diverse (l'Area vale centinaia di pixel, la Convexity è vicina a 1). Ognuno viene standardizzato: z = (valore − media) / deviazione standard, con media e deviazione standard calcolate sul training. Si usano 30 descrittori: tutti quelli calcolati dalla macro, tranne le misure di dimensione che ripetono l'area (Perimeter, EquivDiam, Feret, MinFeret).
 
 **2. Un punteggio per gruppo.**
 
@@ -35,7 +35,7 @@ La ricerca dei pesi è una discesa del gradiente: si parte da pesi nulli e si co
 
 ## Come si sceglie la soglia per l'"ignota"
 
-Una soglia alta lascia più cellule ignote: la purezza sale, l'efficienza scende. Lo script prova le soglie 0; 0,3; 0,4; 0,5; 0,6 e 0,7, e tiene quella con l'F1 medio più alto sul training, come per l'ampiezza dei range. Il confronto è in `scelta_soglia.txt`.
+Una soglia alta lascia più cellule ignote: la purezza sale, l'efficienza scende. Lo script prova le soglie 0; 0,3; 0,4; 0,5; 0,6 e 0,7, e tiene quella con l'F1 medio più alto sul training. Il confronto è in `scelta_soglia.txt`.
 
 ## Come si leggono i pesi
 
@@ -66,7 +66,7 @@ Il test vero si usa una volta sola, alla fine, con il modello ottenuto su tutto 
 | `descrittori_per_gruppo.txt` | per ogni gruppo i descrittori con i pesi più forti | spiega quali descrittori identificano ogni gruppo |
 | `pesi_per_gruppo.csv` | tutti i pesi, gruppo per descrittore | la tabella completa dietro al file precedente |
 | `scelta_soglia.txt` | confronto tra le soglie per l'ignota | mostra perché è stata scelta quella soglia |
-| `prestazioni_training.txt` | efficienza e purezza per gruppo (training e vetrini mai visti) e matrice di migrazione sul training | **solo per farsi un'idea** e confrontare i metodi: non sono i risultati del progetto. I risultati finali verranno dal test, con la matrice di migrazione completa (anche le colonne "non trovata" e "unita") |
+| `prestazioni_training.txt` | efficienza e purezza per gruppo (training e vetrini mai visti) e matrice di migrazione sul training | **solo per farsi un'idea**: non sono i risultati del progetto. I risultati finali verranno dal test, con la matrice di migrazione completa (anche le colonne "non trovata" e "unita") |
 
 Lo script **non produce grafici**: quali grafici fare (per scegliere i descrittori e per il paper) è un punto ancora aperto, da decidere insieme (vedi `roadmap/Piano_di_lavoro.md`).
 
@@ -92,7 +92,5 @@ Si lancia dalla cartella principale con `python3 analisi/logistica/valuta_test.p
 
 ## Pregi e limiti
 
-- **Pregi:** usa tutti i descrittori insieme, quindi distingue anche gruppi che differiscono per una combinazione di caratteristiche; classifica molto meglio del metodo dei range; resta spiegabile con una tabella di pesi; dà una probabilità, quindi può dichiarare una cellula ignota.
+- **Pregi:** usa tutti i descrittori insieme, quindi distingue anche gruppi che differiscono per una combinazione di caratteristiche; resta spiegabile con una tabella di pesi; dà una probabilità, quindi può dichiarare una cellula ignota.
 - **Limiti:** la regola non si scrive come "descrittore tra a e b", ma come somma pesata; i pesi dei descrittori correlati sono difficili da interpretare uno per uno; i confini tra i gruppi sono dritti (lineari), quindi metodi più complessi possono fare ancora un po' meglio.
-
-Il confronto con il metodo dei range, provato e poi tolto, è in `analisi/README.md`.

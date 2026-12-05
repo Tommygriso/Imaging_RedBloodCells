@@ -49,7 +49,7 @@ CLASS_NAMES = {
     4: "Bersaglio", 5: "Stomatocita", 6: "Ovalocita", 7: "Dacriocita",
     8: "Burr cell", 9: "Schistocita", 11: "Ipocromia", 12: "Ellittocita",
 }
-# Gli stessi descrittori del metodo dei range: tutti quelli della macro tranne
+# Tutti i descrittori calcolati dalla macro tranne
 # le misure di dimensione che ripetono l'area.
 DESCRIPTORS = (
     ["Area", "Formfactor", "Roundness", "AspectRatio", "Convexity", "Solidity",

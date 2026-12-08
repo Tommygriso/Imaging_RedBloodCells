@@ -4,7 +4,7 @@
 - `test/`: risultati della **stessa macro** (`Macros/rbc_training.ijm`) sulle 172 immagini di `split/test`. Si usa la stessa macro perché segmentazione e descrittori devono essere identici a quelli del training. I file sono gli stessi di `train/`, ma nel test si usano solo `cells_all.csv` e `labels.csv`, che legge lo script di valutazione (`analisi/logistica/valuta_test.py`). `cells_good.csv`, `cells_discarded.csv` e `riepilogo_scarti.txt` seguono le regole del training e nel test non servono: le etichette escluse nel test sono contate in `analisi/logistica/risultati_test/riepilogo_test.txt`. Come si contano le etichette nel test: `roadmap/Criteri_di_esclusione.md`, sezione "Regole della fase di test".
 - `Old results/`: risultati delle versioni precedenti, solo sul computer di chi li ha prodotti (non sono su GitHub; vedi `VERSIONI.md`).
 
-Le immagini di controllo `qc/` non sono su GitHub: si ottengono facendo girare la macro.
+Le immagini di controllo `qc/` non sono nel repository: si ottengono facendo girare la macro, oppure si scaricano dagli zip allegati alle release su GitHub (`qc_v3_train_test.zip` nella release `v3`, per training e test).
 
 I file `.csv` si aprono con Excel, Numbers o Python (pandas). Con Excel in italiano usare **Dati > Da testo/CSV** con separatore "virgola" e separatore decimale "punto".
 

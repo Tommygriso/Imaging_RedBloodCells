@@ -57,6 +57,6 @@ Le stime sui vetrini mai visti del training (efficienza di identificazione 71%, 
 
 I quattro grafici dei risultati (matrice di migrazione, efficienza e purezza per gruppo, motivi degli errori, descrittori responsabili delle confusioni) sono in `logistica/risultati_test/grafici/`; come leggerli è spiegato in `logistica/GRAFICI.md`.
 
-## Cosa resta da fare
+## Stato
 
-Lo zip con le immagini `qc` della v1 da allegare alla release `v1` e la pubblicazione su GitHub (vedi `roadmap/Piano_di_lavoro.md`).
+Il progetto è completo e pubblicato come versione `v3` (vedi `VERSIONI.md`).

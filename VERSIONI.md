@@ -60,7 +60,7 @@ Sulle cellule buone del training abbiamo costruito le regole per riconoscere i g
 
 ## v3: regressione logistica e risultati sul test (5 dicembre 2026)
 
-Parte dal commit con l'etichetta `prima-del-lavoro-autonomo` (uguale al `main` su GitHub del 4/12) ed è stata sviluppata sul ramo `lavoro-autonomo`, un commit per ogni cambiamento. L'etichetta `v3` si mette quando il ramo viene unito al `main` e pubblicato.
+Parte dal commit con l'etichetta `prima-del-lavoro-autonomo` (uguale al `main` su GitHub del 4/12) ed è stata sviluppata sul ramo `lavoro-autonomo`, un commit per ogni cambiamento. L'8 dicembre 2026 il ramo è stato unito al `main` e pubblicato con l'etichetta `v3`.
 
 - **Metodo scelto: regressione logistica** (`analisi/logistica/`, spiegata in `METODO.md`): 30 descrittori standardizzati, pesi imparati sulle cellule buone del training, soglia per l'ignota 0,4 scelta sul training.
 - **Regole della fase di test fissate prima di applicare il modello** (`roadmap/Criteri_di_esclusione.md`): etichette su cellule al bordo o sul bastoncino escluse, unite e non trovate contate come errori della segmentazione, snapped contate come trovate, classe 10 come controllo, segmentazione della v2 senza la correzione delle cellule pallide. La correzione è stata provata: recupera circa un terzo delle cellule pallide perse, ma migliora i risultati solo di circa mezzo punto.
@@ -69,15 +69,17 @@ Parte dal commit con l'etichetta `prima-del-lavoro-autonomo` (uguale al `main` s
 - **Documenti** rivisti per la versione finale.
 - **Passaggi della macro per il paper** (`passaggi_macro/`): la macro divisa in 7 step da un membro del gruppo, poi sistemata. Ogni step salva le immagini intermedie e un file con i valori della sua tecnica, su due immagini di esempio (22 e 27) incluse nella cartella, senza chiedere niente. Uno step nuovo mostra come si misurano i descrittori. `verifica.py` controlla che gli step diano esattamente i risultati della macro principale.
 
-Restano da fare lo zip con le immagini `qc` della v1 da allegare alla release `v1` e la pubblicazione (`roadmap/Piano_di_lavoro.md`).
+Le immagini di controllo della macro, sul training e sul test, sono nello zip `qc_v3_train_test.zip` allegato alla release `v3`.
 
 ## Etichette su GitHub
 
-| Etichetta | Commit | Cosa segna |
-| --- | --- | --- |
-| `v1` | `804cdaa` | prima macro di training |
-| `v2` | `3d0495f` | cellule buone e scartate, maschera del bastoncino, risultati del training |
-| `prima-del-lavoro-autonomo` | `191c2ca` | due metodi di analisi a confronto; punto di partenza della v3. Per ora solo in locale: va caricata su GitHub insieme alla v3 |
-| `v3` | da creare | versione finale, quando si pubblica |
+| Etichetta | Commit | Cosa segna | Immagini di controllo allegate |
+| --- | --- | --- | --- |
+| `v1` | `804cdaa` | prima macro di training | `qc_v1_train.zip` |
+| `v2` | `3d0495f` | cellule buone e scartate, maschera del bastoncino, risultati del training | `qc_v2_train.zip` |
+| `prima-del-lavoro-autonomo` | `191c2ca` | due metodi di analisi a confronto; punto di partenza della v3 | – |
+| `v3` | l'ultimo commit del `main` all'8 dicembre 2026 | versione finale: regressione logistica, risultati sul test, passaggi della macro | `qc_v3_train_test.zip` (training e test) |
+
+Le immagini di controllo della v2 e della v3 sul training sono le stesse, perché la macro non è cambiata; la v3 aggiunge quelle del test.
 
 Un'etichetta si crea dalla pagina del repository: *Releases* → *Draft a new release* → *Choose a tag*, si scrive il nome, si sceglie come *Target* il commit indicato e si pubblica.

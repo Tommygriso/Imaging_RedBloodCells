@@ -58,7 +58,7 @@ I passi 5 e 6 si possono saltare: i loro risultati sono già nel repository, e i
 | --- | --- |
 | le immagini del dataset di Chula (180 MB) | si scaricano dal loro GitHub (vedi *Installazione*) |
 | la cartella `split/` (immagini divise in training e test) | `python3 split_dataset.py`, pochi secondi |
-| le immagini di controllo `qc/` | facendo girare la macro (circa mezz'ora per il training); quelle della v1 verranno allegate alla release `v1` |
+| le immagini di controllo `qc/` | facendo girare la macro (circa mezz'ora per il training), oppure da gli zip allegati alle release su GitHub: `qc_v1_train.zip` (release `v1`), `qc_v2_train.zip` (`v2`), `qc_v3_train_test.zip` (`v3`, training e test) |
 | i risultati vecchi (`results/Old results/`) | i file `.csv` della v1 e della v2 sono nelle versioni salvate su GitHub con le etichette (tag) `v1` e `v2`, in `results/train/`; le immagini `qc` no (vedi `VERSIONI.md`) |
 
 **Far girare la macro serve solo** per vedere le immagini di controllo o se si cambia qualcosa nella macro. In quel caso servono il dataset e `split/`, e dopo la macro vanno rifatti anche il modello e la valutazione sul test (`analisi/README.md`).
@@ -207,7 +207,7 @@ Dettagli sulla macro in `Macros/README.md`, sui file prodotti in `results/README
 
 Il modello (regressione logistica, costruito sulle cellule buone del training) è stato applicato una volta sola alle 172 immagini di test. Medie sui 12 gruppi: efficienza di segmentazione 99,1%, di identificazione 65,1%, totale 64,6%, purezza 65,0%. La segmentazione trova quasi tutte le cellule; gli errori sono quasi tutti di identificazione, soprattutto tra gruppi simili (Ellittocita e Ovalocita; Bersaglio, Stomatocita e Ipocromia). Dettagli in `analisi/README.md`.
 
-Restano da fare lo zip con le immagini `qc` della v1 da allegare alla release `v1` e la pubblicazione della versione finale: vedi `roadmap/Piano_di_lavoro.md`.
+Il progetto è completo e pubblicato come versione `v3` (vedi `VERSIONI.md`).
 
 ## Classi di Chula-RBC-12
 

@@ -59,4 +59,4 @@ I quattro grafici dei risultati (matrice di migrazione, efficienza e purezza per
 
 ## Stato
 
-Il progetto è completo e pubblicato come versione `v3` (vedi `VERSIONS.md`).
+Il progetto è completo e pubblicato come versione `v3` (vedi `CHANGELOG.md`).

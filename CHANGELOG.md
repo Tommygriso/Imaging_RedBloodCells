@@ -10,7 +10,7 @@ Come teniamo le versioni:
 
 ## Prima della v1: prove scartate
 
-- La macro di partenza, sul modello dell'articolo di Abbas (`macros/macro_segmentation.txt`), non funziona sulle immagini di Chula: soglia nella direzione sbagliata e criteri pensati per altre immagini.
+- La macro di partenza, usata come riferimento (`macros/macro_segmentation.txt`), non funziona sulle immagini di Chula: soglia nella direzione sbagliata e criteri pensati per altre immagini.
 - Un filtro di circolarità e un'apertura morfologica toglievano rumore, ma tagliavano le code dei dacriociti e gli schistociti piccoli: scartati, perché eliminavano proprio le cellule malate che vogliamo studiare.
 - Una soglia "media − 4σ" catturava gli aloni intorno alle cellule: sostituita da Otsu sull'immagine corretta.
 
@@ -71,6 +71,16 @@ Parte dal commit con l'etichetta `prima-del-lavoro-autonomo` (uguale al `main` s
 
 Le immagini di controllo della macro, sul training e sul test, sono nello zip `qc_v3_train_test.zip` allegato alla release `v3`.
 
+## v3.1: English translation and cleanup (December 2026)
+
+The results are the same as in v3: same macro, same model, same numbers.
+
+- Files, folders, outputs (CSV columns and values, reports, figures), code comments and documentation translated into English. The folder `analisi/logistica/` became `analysis/`.
+- The model `analysis/training_results/logistic_model.json` was converted, not retrained: only the key names changed, every number is the one of v3. Retraining on another computer gives slightly different weights and results (up to about one point per group), because the numerical libraries round differently.
+- The content of `roadmap/` moved into the README; the roadmap PDFs were removed (they are still in the `v3` tag).
+- `VERSIONS.md` renamed to `CHANGELOG.md`.
+- The software versions used are listed in `requirements.txt` and in the README.
+
 ## Etichette su GitHub
 
 | Etichetta | Commit | Cosa segna | Immagini di controllo allegate |
@@ -79,6 +89,7 @@ Le immagini di controllo della macro, sul training e sul test, sono nello zip `q
 | `v2` | `3d0495f` | cellule buone e scartate, maschera del bastoncino, risultati del training | `qc_v2_train.zip` |
 | `prima-del-lavoro-autonomo` | `191c2ca` | due metodi di analisi a confronto; punto di partenza della v3 | – |
 | `v3` | l'ultimo commit del `main` all'8 dicembre 2026 | versione finale: regressione logistica, risultati sul test, passaggi della macro | `qc_v3_train_test.zip` (training e test) |
+| `v3.1` | l'ultimo commit del `main` dopo l'unione del ramo `cleanup` | traduzione in inglese, risultati invariati | – |
 
 Le immagini di controllo della v2 e della v3 sul training sono le stesse, perché la macro non è cambiata; la v3 aggiunge quelle del test.
 

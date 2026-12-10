@@ -12,7 +12,7 @@ Progetto di Image Processing (laurea magistrale): riconoscimento dei tipi di glo
 
 1. **Capire il progetto.**
     - Leggi `roadmap/work_plan.md`: obiettivo, fasi, come si valuta e le decisioni prese.
-    - Leggi `VERSIONS.md`: come ci si è arrivati, versione per versione, e le strade provate e scartate.
+    - Leggi `CHANGELOG.md`: come ci si è arrivati, versione per versione, e le strade provate e scartate.
 2. **Preparare.** Scarica il progetto e il dataset di Chula: sezione *Installazione* qui sotto.
 3. **Dividere le immagini in training e test.**
     - Lancia `python3 split_dataset.py` (dettagli e opzioni nella sezione *Installazione*, punto 3).
@@ -59,7 +59,7 @@ I passi 5 e 6 si possono saltare: i loro risultati sono già nel repository. Sul
 | le immagini del dataset di Chula (180 MB) | si scaricano dal loro GitHub (vedi *Installazione*) |
 | la cartella `split/` (immagini divise in training e test) | `python3 split_dataset.py`, pochi secondi |
 | le immagini di controllo `qc/` | facendo girare la macro (circa mezz'ora per il training), oppure da gli zip allegati alle release su GitHub: `qc_v1_train.zip` (release `v1`), `qc_v2_train.zip` (`v2`), `qc_v3_train_test.zip` (`v3`, training e test) |
-| i risultati vecchi (`results/Old results/`) | i file `.csv` della v1 e della v2 sono nelle versioni salvate su GitHub con le etichette (tag) `v1` e `v2`, in `results/train/`; le immagini `qc` no (vedi `VERSIONS.md`) |
+| i risultati vecchi (`results/Old results/`) | i file `.csv` della v1 e della v2 sono nelle versioni salvate su GitHub con le etichette (tag) `v1` e `v2`, in `results/train/`; le immagini `qc` no (vedi `CHANGELOG.md`) |
 
 **Far girare la macro serve solo** per vedere le immagini di controllo o se si cambia qualcosa nella macro. In quel caso servono il dataset e `split/`, e dopo la macro vanno rifatti anche il modello e la valutazione sul test (`analysis/README.md`).
 
@@ -72,7 +72,7 @@ Michele, Rebecca, Anna, Caterina, Tommaso, Sofia, Lisa, Lorenzo, Ivan, Mila.
 ```
 Imaging_RedBloodCells/
 ├── README.md                 questo file
-├── VERSIONS.md               le versioni del progetto e perché si è passati alla successiva
+├── CHANGELOG.md              le versioni del progetto e perché si è passati alla successiva
 ├── split_dataset.py          divide le immagini in training e test
 ├── Original Dataset/         dataset di Chula: da scaricare (vedi Installazione), escluso da GitHub
 │   └── Chula-RBC-12-Dataset-main/
@@ -206,7 +206,7 @@ Dettagli sulla macro in `macros/README.md`, sui file prodotti in `results/README
 
 Il modello (regressione logistica, costruito sulle cellule buone del training) è stato applicato una volta sola alle 172 immagini di test. Medie sui 12 gruppi: efficienza di segmentazione 99,1%, di identificazione 65,1%, totale 64,6%, purezza 65,0%. La segmentazione trova quasi tutte le cellule; gli errori sono quasi tutti di identificazione, soprattutto tra gruppi simili (Ellittocita e Ovalocita; Bersaglio, Stomatocita e Ipocromia). Dettagli in `analysis/README.md`.
 
-Il progetto è completo e pubblicato come versione `v3` (vedi `VERSIONS.md`).
+Il progetto è completo e pubblicato come versione `v3` (vedi `CHANGELOG.md`).
 
 ## Classi di Chula-RBC-12
 

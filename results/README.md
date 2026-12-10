@@ -2,7 +2,7 @@
 
 - `train/`: risultati della macro (`macros/rbc_pipeline.ijm`) sulle 449 immagini di `split/train`. Le cellule buone (`cells_good.csv`) sono quelle su cui si costruisce il modello (`analysis/logistic_regression.py`).
 - `test/`: risultati della **stessa macro** (`macros/rbc_pipeline.ijm`) sulle 172 immagini di `split/test`. Si usa la stessa macro perché segmentazione e descrittori devono essere identici a quelli del training. I file sono gli stessi di `train/`, ma nel test si usano solo `cells_all.csv` e `labels.csv`, che legge lo script di valutazione (`analysis/evaluate_test.py`). `cells_good.csv`, `cells_discarded.csv` e `discard_summary.txt` seguono le regole del training e nel test non servono: le etichette escluse nel test sono contate in `analysis/test_results/test_summary.txt`. Come si contano le etichette nel test: `roadmap/exclusion_criteria.md`, sezione "Regole della fase di test".
-- `Old results/`: risultati delle versioni precedenti, solo sul computer di chi li ha prodotti (non sono su GitHub; vedi `VERSIONS.md`).
+- `Old results/`: risultati delle versioni precedenti, solo sul computer di chi li ha prodotti (non sono su GitHub; vedi `CHANGELOG.md`).
 
 Le immagini di controllo `qc/` non sono nel repository: si ottengono facendo girare la macro, oppure si scaricano dagli zip allegati alle release su GitHub (`qc_v3_train_test.zip` nella release `v3`, per training e test).
 

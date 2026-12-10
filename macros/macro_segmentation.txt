@@ -1,3 +1,6 @@
+// Reference segmentation macro: the starting point of the project.
+// Kept for reference only; the final pipeline is macros/rbc_pipeline.ijm.
+
 // Step 1: splits the RGB image into the three channels and keeps only the green one
 run("Split Channels");
 selectImage("A (1).bmp (red)");
@@ -46,13 +49,13 @@ while (thresh < 255) {
     }
     
     close(); // closes temp_mask
-    print("thresh=" + thresh + " | oggetti=" + nResults + " | maxArea=" + maxArea); // prints information
+    print("thresh=" + thresh + " | objects=" + nResults + " | maxArea=" + maxArea); // prints information
     
     // Step 3: If the area of the pixel is greater than 10, increments by 1 the threshold value
     if (maxArea > 10) {
         thresh = thresh + 1;
     } else {
-        print("Trovata soglia finale: " + thresh);
+        print("Final threshold found: " + thresh);
         break;
     }
 }

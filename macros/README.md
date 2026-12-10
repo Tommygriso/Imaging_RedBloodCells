@@ -11,7 +11,7 @@ File in questa cartella:
 | `rbc_pipeline.ijm` | la macro |
 | `fiber_mask.png` | maschera del "bastoncino", uno sporco fisso sull'ottica nelle immagini 1–49 (bianco = sporco). La macro la legge da sola |
 | `make_fiber_mask.py` | come è stata ottenuta la maschera: mediana pixel per pixel delle immagini 1–49, in cui le cellule spariscono e resta solo lo sporco. Non serve lanciarlo |
-| `macro_segmentation.txt` | macro di partenza del corso, sul modello dell'articolo di Abbas: non funziona sulle immagini di Chula ed è tenuta solo come riferimento |
+| `macro_segmentation.txt` | macro di partenza, usata come riferimento: non funziona sulle immagini di Chula ed è tenuta solo come riferimento |
 
 ## Come si lancia
 

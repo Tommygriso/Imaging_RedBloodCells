@@ -6,50 +6,50 @@ Progetto di Image Processing (laurea magistrale): riconoscimento dei tipi di glo
 
 ## Percorso: riprodurre il progetto passo per passo
 
-**Solo i risultati?** Sono già nel repository: leggi `analisi/README.md` (riassunto e conclusioni) e `analisi/logistica/GRAFICI.md` (come leggere i grafici in `analisi/logistica/risultati_test/grafici/`). Non serve lanciare niente.
+**Solo i risultati?** Sono già nel repository: leggi `analysis/README.md` (riassunto e conclusioni) e `analysis/FIGURES.md` (come leggere i grafici in `analysis/test_results/figures/`). Non serve lanciare niente.
 
 **Per rifare tutto**, nell'ordine:
 
 1. **Capire il progetto.**
-    - Leggi `roadmap/Piano_di_lavoro.md`: obiettivo, fasi, come si valuta e le decisioni prese.
-    - Leggi `VERSIONI.md`: come ci si è arrivati, versione per versione, e le strade provate e scartate.
+    - Leggi `roadmap/work_plan.md`: obiettivo, fasi, come si valuta e le decisioni prese.
+    - Leggi `VERSIONS.md`: come ci si è arrivati, versione per versione, e le strade provate e scartate.
 2. **Preparare.** Scarica il progetto e il dataset di Chula: sezione *Installazione* qui sotto.
 3. **Dividere le immagini in training e test.**
     - Lancia `python3 split_dataset.py` (dettagli e opzioni nella sezione *Installazione*, punto 3).
     - Guarda `split/report.txt`: 449 immagini di training e 172 di test, ogni classe tra il 73% e il 76% nel training.
 4. **Capire la macro prima di lanciarla.**
-    - `Macros/README.md`: cosa fa, passo per passo, e come calcola ogni descrittore.
-    - `passaggi_macro/README.md`: la stessa macro divisa in 7 step, con le immagini intermedie e i valori di ogni tecnica (flat-field, Otsu, Fill Holes, watershed, filtri, etichette, descrittori) su due immagini di esempio. Si lancia con `passaggi_macro/esegui_tutti.ijm`, senza scegliere niente; gli output sono già nel repository.
-    - `roadmap/Descrittori_globuli_rossi.md`: perché proprio quei descrittori (ipotesi di partenza).
-    - `roadmap/Criteri_di_esclusione.md`, fino a "Un limite che resta": quali cellule si scartano nel training e perché.
+    - `macros/README.md`: cosa fa, passo per passo, e come calcola ogni descrittore.
+    - `macro_steps/README.md`: la stessa macro divisa in 7 step, con le immagini intermedie e i valori di ogni tecnica (flat-field, Otsu, Fill Holes, watershed, filtri, etichette, descrittori) su due immagini di esempio. Si lancia con `macro_steps/run_all.ijm`, senza scegliere niente; gli output sono già nel repository.
+    - `roadmap/rbc_descriptors.md`: perché proprio quei descrittori (ipotesi di partenza).
+    - `roadmap/exclusion_criteria.md`, fino a "Un limite che resta": quali cellule si scartano nel training e perché.
 5. **Far girare la macro sul training.**
-    - Lancia `Macros/rbc_training.ijm` in Fiji con le cartelle di `split/train`, risultati in `results/train`: sezione *Far girare la macro* qui sotto (circa mezz'ora).
-    - Guarda `results/train/riepilogo_scarti.txt` (quante cellule si scartano e perché) e le immagini in `results/train/qc/`.
+    - Lancia `macros/rbc_pipeline.ijm` in Fiji con le cartelle di `split/train`, risultati in `results/train`: sezione *Far girare la macro* qui sotto (circa mezz'ora).
+    - Guarda `results/train/discard_summary.txt` (quante cellule si scartano e perché) e le immagini in `results/train/qc/`.
     - Come leggere ogni file e ogni colonna: `results/README.md`.
 6. **Far girare la stessa macro sul test.** Uguale al passo 5, con le cartelle di `split/test` e risultati in `results/test` (10–15 minuti).
 7. **Costruire il modello sul training.**
-    - Leggi `analisi/logistica/METODO.md`: come funziona la regressione logistica e come si sceglie la soglia per l'ignota.
-    - Lancia `python3 analisi/logistica/regressione_logistica.py` (circa un minuto).
-    - Guarda in `analisi/logistica/risultati_training/`: `descrittori_per_gruppo.txt` (quali descrittori identificano ogni gruppo), `scelta_soglia.txt` (perché 0,4), `prestazioni_training.txt` (solo una stima).
+    - Leggi `analysis/METHOD.md`: come funziona la regressione logistica e come si sceglie la soglia per l'ignota.
+    - Lancia `python3 analysis/logistic_regression.py` (circa un minuto).
+    - Guarda in `analysis/training_results/`: `top_descriptors_per_class.txt` (quali descrittori identificano ogni gruppo), `threshold_choice.txt` (perché 0,4), `training_performance.txt` (solo una stima).
 8. **Applicare il modello al test.**
-    - Leggi `roadmap/Criteri_di_esclusione.md`, sezione "Regole della fase di test": come si conta ogni etichetta, regole fissate prima di guardare il test.
-    - Lancia `python3 analisi/logistica/valuta_test.py`.
-    - Guarda `analisi/logistica/risultati_test/riepilogo_test.txt`: efficienze, purezza, matrice di migrazione, controllo sulla classe 10. Cosa contiene ogni file: `METODO.md`, sezione "Valutazione sul test".
+    - Leggi `roadmap/exclusion_criteria.md`, sezione "Regole della fase di test": come si conta ogni etichetta, regole fissate prima di guardare il test.
+    - Lancia `python3 analysis/evaluate_test.py`.
+    - Guarda `analysis/test_results/test_summary.txt`: efficienze, purezza, matrice di migrazione, controllo sulla classe 10. Cosa contiene ogni file: `METHOD.md`, sezione "Valutazione sul test".
 9. **Disegnare i grafici.**
-    - Lancia `python3 analisi/logistica/grafici_test.py`.
-    - Guarda `analisi/logistica/risultati_test/grafici/` e leggi `analisi/logistica/GRAFICI.md` per capirli.
-10. **Conclusioni.** `analisi/README.md`: riassunto dei risultati e descrittori più forti per gruppo.
+    - Lancia `python3 analysis/plot_test_results.py`.
+    - Guarda `analysis/test_results/figures/` e leggi `analysis/FIGURES.md` per capirli.
+10. **Conclusioni.** `analysis/README.md`: riassunto dei risultati e descrittori più forti per gruppo.
 
-I passi 5 e 6 si possono saltare: i loro risultati sono già nel repository, e i passi 7–9 danno esattamente i risultati salvati. Se invece si rifà girare la macro, con un'altra versione di ImageJ qualche cellula può cambiare di poco, e i passi 7–9 vanno rifatti. Su Windows, negli script, `py` al posto di `python3`.
+I passi 5 e 6 si possono saltare: i loro risultati sono già nel repository. Sullo stesso computer i passi 7–9 danno sempre gli stessi risultati; su un computer diverso il modello può cambiare di poco (fino a circa un punto e mezzo su qualche gruppo) per gli arrotondamenti nei calcoli. Se invece si rifà girare la macro, con un'altra versione di ImageJ qualche cellula può cambiare di poco, e i passi 7–9 vanno rifatti. Su Windows, negli script, `py` al posto di `python3`.
 
 ## Cosa c'è già nel repository
 
-**I risultati sono già inclusi**: per guardarli, analizzarli o far girare gli script di `analisi/` non serve scaricare il dataset né far girare la macro.
+**I risultati sono già inclusi**: per guardarli, analizzarli o far girare gli script di `analysis/` non serve scaricare il dataset né far girare la macro.
 
-- `results/train/`: i risultati della macro sulle 449 immagini di training (`cells_good.csv`, `cells_discarded.csv`, `cells_all.csv`, `labels.csv`, `summary.csv`, `riepilogo_scarti.txt`);
+- `results/train/`: i risultati della macro sulle 449 immagini di training (`cells_good.csv`, `cells_discarded.csv`, `cells_all.csv`, `labels.csv`, `summary.csv`, `discard_summary.txt`);
 - `results/test/`: gli stessi file per le 172 immagini di test, prodotti dalla stessa macro;
-- `analisi/logistica/risultati_training/`: il modello della regressione logistica e le sue tabelle;
-- `analisi/logistica/risultati_test/`: i risultati finali sul test, con i grafici in `grafici/`;
+- `analysis/training_results/`: il modello della regressione logistica e le sue tabelle;
+- `analysis/test_results/`: i risultati finali sul test, con i grafici in `figures/`;
 - codice, macro, maschera del bastoncino e documenti.
 
 **Non sono nel repository**, perché pesano troppo o si rigenerano:
@@ -59,9 +59,9 @@ I passi 5 e 6 si possono saltare: i loro risultati sono già nel repository, e i
 | le immagini del dataset di Chula (180 MB) | si scaricano dal loro GitHub (vedi *Installazione*) |
 | la cartella `split/` (immagini divise in training e test) | `python3 split_dataset.py`, pochi secondi |
 | le immagini di controllo `qc/` | facendo girare la macro (circa mezz'ora per il training), oppure da gli zip allegati alle release su GitHub: `qc_v1_train.zip` (release `v1`), `qc_v2_train.zip` (`v2`), `qc_v3_train_test.zip` (`v3`, training e test) |
-| i risultati vecchi (`results/Old results/`) | i file `.csv` della v1 e della v2 sono nelle versioni salvate su GitHub con le etichette (tag) `v1` e `v2`, in `results/train/`; le immagini `qc` no (vedi `VERSIONI.md`) |
+| i risultati vecchi (`results/Old results/`) | i file `.csv` della v1 e della v2 sono nelle versioni salvate su GitHub con le etichette (tag) `v1` e `v2`, in `results/train/`; le immagini `qc` no (vedi `VERSIONS.md`) |
 
-**Far girare la macro serve solo** per vedere le immagini di controllo o se si cambia qualcosa nella macro. In quel caso servono il dataset e `split/`, e dopo la macro vanno rifatti anche il modello e la valutazione sul test (`analisi/README.md`).
+**Far girare la macro serve solo** per vedere le immagini di controllo o se si cambia qualcosa nella macro. In quel caso servono il dataset e `split/`, e dopo la macro vanno rifatti anche il modello e la valutazione sul test (`analysis/README.md`).
 
 ## Team
 
@@ -72,7 +72,7 @@ Michele, Rebecca, Anna, Caterina, Tommaso, Sofia, Lisa, Lorenzo, Ivan, Mila.
 ```
 Imaging_RedBloodCells/
 ├── README.md                 questo file
-├── VERSIONI.md               le versioni del progetto e perché si è passati alla successiva
+├── VERSIONS.md               le versioni del progetto e perché si è passati alla successiva
 ├── split_dataset.py          divide le immagini in training e test
 ├── Original Dataset/         dataset di Chula: da scaricare (vedi Installazione), escluso da GitHub
 │   └── Chula-RBC-12-Dataset-main/
@@ -83,43 +83,42 @@ Imaging_RedBloodCells/
 │   ├── test/Dataset,  test/Label
 │   ├── split.csv             per ogni immagine: blocco, training o test, cellule per classe
 │   └── report.txt            percentuali di cellule per classe nel training e nel test
-├── Macros/
-│   ├── rbc_training.ijm      la macro ImageJ, usata sia sul training sia sul test: segmentazione, etichette, descrittori, scarti
+├── macros/
+│   ├── rbc_pipeline.ijm      la macro ImageJ, usata sia sul training sia sul test: segmentazione, etichette, descrittori, scarti
 │   ├── fiber_mask.png        maschera del "bastoncino", lo sporco fisso sull'ottica (immagini 1–49)
 │   ├── make_fiber_mask.py    come è stata ottenuta la maschera (non serve lanciarlo)
 │   ├── macro_segmentation.txt  macro di partenza del corso, tenuta solo come riferimento
 │   └── README.md             cosa fa la macro, passo per passo
-├── passaggi_macro/           la macro divisa in 7 step, con immagini e valori di ogni passo (per il paper)
+├── macro_steps/           la macro divisa in 7 step, con immagini e valori di ogni passo (per il paper)
 │   ├── README.md             cosa mostra ogni step e come si lancia
-│   ├── esegui_tutti.ijm      lancia tutti gli step; step_1/ … step_7/ con macro e output
-│   ├── verifica.py           controlla che gli step diano gli stessi risultati della macro
-│   └── immagini/             le immagini 22 e 27 con le loro etichette
-├── analisi/                  dai descrittori ai gruppi
+│   ├── run_all.ijm           lancia tutti gli step; step_1/ … step_7/ con macro e output
+│   ├── verify.py             controlla che gli step diano gli stessi risultati della macro
+│   └── images/               le immagini 22 e 27 con le loro etichette
+├── analysis/                 dai descrittori ai gruppi
 │   ├── README.md             metodo scelto, come si lanciano gli script, risultati sul test
-│   └── logistica/
-│       ├── regressione_logistica.py   costruisce il modello sul training
-│       ├── valuta_test.py             lo applica una volta sola al test
-│       ├── grafici_test.py            disegna i grafici dei risultati sul test
-│       ├── METODO.md                  come funziona il metodo e cosa produce ogni script
-│       ├── GRAFICI.md                 come leggere i grafici
-│       ├── risultati_training/        modello e tabelle del training
-│       └── risultati_test/            risultati finali sul test, con grafici/
+│   ├── logistic_regression.py  costruisce il modello sul training
+│   ├── evaluate_test.py      lo applica una volta sola al test
+│   ├── plot_test_results.py  disegna i grafici dei risultati sul test
+│   ├── METHOD.md             come funziona il metodo e cosa produce ogni script
+│   ├── FIGURES.md            come leggere i grafici
+│   ├── training_results/     modello e tabelle del training
+│   └── test_results/         risultati finali sul test, con figures/
 ├── results/
 │   ├── README.md             come leggere i file dei risultati
 │   ├── train/                risultati della macro sulle immagini di training
 │   ├── test/                 risultati della stessa macro sulle immagini di test
 │   └── Old results/          risultati delle versioni precedenti, solo in locale (esclusa da GitHub)
 └── roadmap/
-    ├── Piano_di_lavoro.md    obiettivo, fasi, decisioni e passi fatti o da fare
-    ├── Criteri_di_esclusione.md   quali cellule si escludono nel training e nel test, e regole del test
-    └── Descrittori_globuli_rossi.md   descrittori scelti e valori attesi per classe (ipotesi iniziali)
+    ├── work_plan.md          obiettivo, fasi, decisioni e passi fatti o da fare
+    ├── exclusion_criteria.md quali cellule si escludono nel training e nel test, e regole del test
+    └── rbc_descriptors.md    descrittori scelti e valori attesi per classe (ipotesi iniziali)
     (accanto a ogni .md c'è la sua versione in PDF)
 ```
 
 ## Cosa serve
 
 - **Python 3**. Per `split_dataset.py` non servono librerie esterne. Su Mac, se `python3` non c'è, il Terminale propone di installare gli strumenti per sviluppatori.
-- Per gli script di `analisi/`: le librerie Python `pandas` e `numpy` (`pip install pandas numpy`), e `matplotlib` per i grafici.
+- Per gli script di `analysis/`: le librerie Python `pandas` e `numpy` (`pip install pandas numpy`), e `matplotlib` per i grafici.
 - Solo per rifare la maschera del bastoncino, cosa che non serve: anche `scipy` e `Pillow`.
 - Solo per far girare la macro: **ImageJ** o **Fiji** aggiornato (Help > Update ImageJ) e il **dataset Chula-RBC-12** (circa 180 MB), che non è nel repository.
 
@@ -181,9 +180,9 @@ Se esiste già una cartella `split/` con dentro `train` o `test`, lo script si f
 
 ## Far girare la macro
 
-La stessa macro, `Macros/rbc_training.ijm`, si usa sia sul training sia sul test: così segmentazione e descrittori sono identici per costruzione.
+La stessa macro, `macros/rbc_pipeline.ijm`, si usa sia sul training sia sul test: così segmentazione e descrittori sono identici per costruzione.
 
-1. In Fiji (o ImageJ) scegliere **Plugins › Macros › Run…** e selezionare `Macros/rbc_training.ijm`. Lanciata così, la macro trova da sola `Macros/fiber_mask.png`; se invece la si apre nell'editor e la si lancia da lì, può chiedere dove si trova la maschera: basta selezionarla nella cartella `Macros`.
+1. In Fiji (o ImageJ) scegliere **Plugins › Macros › Run…** e selezionare `macros/rbc_pipeline.ijm`. Lanciata così, la macro trova da sola `macros/fiber_mask.png`; se invece la si apre nell'editor e la si lancia da lì, può chiedere dove si trova la maschera: basta selezionarla nella cartella `macros`.
 2. Scegliere, nell'ordine, le tre cartelle della tabella qui sotto. Prima di rilanciarla, i file vecchi della cartella dei risultati vanno spostati altrove (per esempio in `results/Old results/`).
 3. Per le 449 immagini di training serve circa mezz'ora, per le 172 di test circa 10–15 minuti. Il file `summary.csv` si aggiorna dopo ogni immagine, quindi mostra a che punto è; alla fine la finestra *Log* scrive "Fatto: … immagini in … minuti". Per fermarla: cliccare sulla finestra principale di Fiji e premere **Esc**.
 
@@ -198,16 +197,16 @@ Cosa si ottiene, in breve:
 - `cells_good.csv`: le cellule buone, una riga per cellula con la classe di Chula (colonna `class`) e tutti i descrittori. Nel training sono quelle su cui si costruisce il modello;
 - `cells_discarded.csv`: le cellule scartate, con il motivo (colonna `motivo`); `cells_all.csv` le contiene tutte, ed è il file che si usa nel test;
 - `labels.csv`: una riga per etichetta di Chula, con la cellula in cui cade;
-- `riepilogo_scarti.txt`: quante cellule si scartano e perché, in totale e per gruppo;
+- `discard_summary.txt`: quante cellule si scartano e perché, in totale e per gruppo;
 - `qc/`: le immagini con i contorni colorati per motivo, per controllare a occhio.
 
-Dettagli sulla macro in `Macros/README.md`, sui file prodotti in `results/README.md`.
+Dettagli sulla macro in `macros/README.md`, sui file prodotti in `results/README.md`.
 
 ## Risultati
 
-Il modello (regressione logistica, costruito sulle cellule buone del training) è stato applicato una volta sola alle 172 immagini di test. Medie sui 12 gruppi: efficienza di segmentazione 99,1%, di identificazione 65,1%, totale 64,6%, purezza 65,0%. La segmentazione trova quasi tutte le cellule; gli errori sono quasi tutti di identificazione, soprattutto tra gruppi simili (Ellittocita e Ovalocita; Bersaglio, Stomatocita e Ipocromia). Dettagli in `analisi/README.md`.
+Il modello (regressione logistica, costruito sulle cellule buone del training) è stato applicato una volta sola alle 172 immagini di test. Medie sui 12 gruppi: efficienza di segmentazione 99,1%, di identificazione 65,1%, totale 64,6%, purezza 65,0%. La segmentazione trova quasi tutte le cellule; gli errori sono quasi tutti di identificazione, soprattutto tra gruppi simili (Ellittocita e Ovalocita; Bersaglio, Stomatocita e Ipocromia). Dettagli in `analysis/README.md`.
 
-Il progetto è completo e pubblicato come versione `v3` (vedi `VERSIONI.md`).
+Il progetto è completo e pubblicato come versione `v3` (vedi `VERSIONS.md`).
 
 ## Classi di Chula-RBC-12
 

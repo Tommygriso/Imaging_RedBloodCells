@@ -1,0 +1,143 @@
+STEP 7 - Descrittori di forma e intensita'
+Immagine: 22.jpg (640 x 480 pixel)
+Ogni riga: chiave = valore   (spiegazione)
+
+Cella 11 - classe 0 (Normale)
+  Area = 1452.0000
+  Perimeter = 142.3675
+  Feret = 47.2652
+  MinFeret = 40.0000
+  Formfactor = 0.9002
+  Roundness = 0.8275
+  AspectRatio = 1.1816
+  Convexity = 0.9757
+  Solidity = 0.9641
+  Compactness = 0.9097
+  Mean = 167.9360
+  StdDev = 11.0300
+  Skew = 1.0305
+  Roughness = 0.0019
+  Uniformity = 0.0487
+  Entropy = 4.7529
+  CenterRatio = 1.0949
+  FDdev = 0.0686
+  FDp3 = 0.0103
+  FDm1 = 0.0635
+
+Cella 103 - classe 1 (Macrocita)
+  Area = 1977.0000
+  Perimeter = 172.9949
+  Feret = 55.2178
+  MinFeret = 49.0000
+  Formfactor = 0.8301
+  Roundness = 0.8256
+  AspectRatio = 1.1269
+  Convexity = 0.9410
+  Solidity = 0.9583
+  Compactness = 0.9086
+  Mean = 160.2428
+  StdDev = 7.5188
+  Skew = -0.3799
+  Roughness = 0.0009
+  Uniformity = 0.0454
+  Entropy = 4.7346
+  CenterRatio = 1.0208
+  FDdev = 0.0531
+  FDp3 = 0.0173
+  FDm1 = 0.0300
+
+Cella 39 - classe 2 (Microcita)
+  Area = 839.0000
+  Perimeter = 107.9828
+  Feret = 36.2353
+  MinFeret = 31.3406
+  Formfactor = 0.9042
+  Roundness = 0.8136
+  AspectRatio = 1.1562
+  Convexity = 0.9814
+  Solidity = 0.9572
+  Compactness = 0.9020
+  Mean = 159.6210
+  StdDev = 9.6654
+  Skew = 1.0360
+  Roughness = 0.0014
+  Uniformity = 0.0431
+  Entropy = 4.9050
+  CenterRatio = 1.0448
+  FDdev = 0.0603
+  FDp3 = 0.0225
+  FDm1 = 0.0494
+
+Cella 9 - classe 3 (Sferocita)
+  Area = 822.0000
+  Perimeter = 109.9828
+  Feret = 37.3631
+  MinFeret = 30.0000
+  Formfactor = 0.8540
+  Roundness = 0.7497
+  AspectRatio = 1.2454
+  Convexity = 0.9909
+  Solidity = 0.9547
+  Compactness = 0.8659
+  Mean = 157.8856
+  StdDev = 7.9714
+  Skew = 0.3921
+  Roughness = 0.0010
+  Uniformity = 0.0490
+  Entropy = 4.7202
+  CenterRatio = 0.9960
+  FDdev = 0.1313
+  FDp3 = 0.0404
+  FDm1 = 0.0778
+
+Cella 16 - classe 5 (Stomatocita)
+  Area = 1481.0000
+  Perimeter = 144.9533
+  Feret = 47.5079
+  MinFeret = 41.6203
+  Formfactor = 0.8857
+  Roundness = 0.8355
+  AspectRatio = 1.1415
+  Convexity = 0.9713
+  Solidity = 0.9567
+  Compactness = 0.9140
+  Mean = 163.3160
+  StdDev = 11.4189
+  Skew = 1.5556
+  Roughness = 0.0020
+  Uniformity = 0.0550
+  Entropy = 4.6665
+  CenterRatio = 1.0605
+  FDdev = 0.0591
+  FDp3 = 0.0170
+  FDm1 = 0.0463
+
+Cella 43 - classe 6 (Ovalocita)
+  Area = 1107.0000
+  Perimeter = 126.1249
+  Feret = 45.7930
+  MinFeret = 31.6289
+  Formfactor = 0.8745
+  Roundness = 0.6721
+  AspectRatio = 1.4478
+  Convexity = 0.9860
+  Solidity = 0.9609
+  Compactness = 0.8198
+  Mean = 157.2809
+  StdDev = 8.8458
+  Skew = 0.5890
+  Roughness = 0.0012
+  Uniformity = 0.0401
+  Entropy = 4.8855
+  CenterRatio = 1.0564
+  FDdev = 0.1472
+  FDp3 = 0.0593
+  FDm1 = 0.1327
+
+Formule (A = area, P = perimetro, Dmax / Dmin = diametro di Feret massimo / minimo):
+  Formfactor = 4 pi A / P^2;  Roundness = 4 A / (pi Dmax^2);  AspectRatio = Dmax / Dmin;
+  Compactness = sqrt(4 A / pi) / Dmax;  Convexity = P involucro convesso / P;  Solidity = A / A involucro convesso;
+  CenterRatio = intensita' media della regione centrale / intensita' media della cellula;
+  Roughness = 1 - 1 / (1 + varianza / 255^2);  Uniformity = somma p^2;  Entropy = - somma p log2 p (p = istogramma normalizzato);
+  FDp u / FDm u = |a(u)| / |a(1)| e |a(-u)| / |a(1)| (trasformata di Fourier del contorno x + iy);  FDdev = radice della somma dei loro quadrati.
+Tutti i valori di tutte le cellule sono in 22_step7_descriptors.csv.

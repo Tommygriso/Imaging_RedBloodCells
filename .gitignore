@@ -12,3 +12,6 @@ split/
 # Risultati vecchi e immagini di controllo: si rigenerano con la macro
 results/Old results/
 results/**/qc/
+
+# Cache di Python
+__pycache__/

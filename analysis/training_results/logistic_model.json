@@ -1,5 +1,5 @@
 {
- "descrittori": [
+ "descriptors": [
   "Area",
   "Formfactor",
   "Roundness",
@@ -31,7 +31,7 @@
   "FDm7",
   "FDm8"
  ],
- "gruppi": [
+ "classes": [
   0,
   1,
   2,
@@ -45,7 +45,7 @@
   11,
   12
  ],
- "media": [
+ "mean": [
   1163.68079479,
   0.85642263,
   0.77672581,
@@ -77,7 +77,7 @@
   0.00440603,
   0.00378229
  ],
- "dev_std": [
+ "std": [
   333.79681283,
   0.09553568,
   0.13447657,
@@ -109,7 +109,7 @@
   0.00490785,
   0.00435189
  ],
- "pesi": [
+ "weights": [
   [
    0.04275,
    0.294967,
@@ -495,7 +495,7 @@
    -0.302777
   ]
  ],
- "costanti": [
+ "intercepts": [
   2.309492,
   -1.568861,
   0.437271,
@@ -509,6 +509,6 @@
   -2.427143,
   -2.186303
  ],
- "soglia_ignota": 0.4,
- "nota": "z = (valore - media) / dev_std; punteggio_c = costante_c + somma(pesi_c * z); probabilita' = softmax dei punteggi; ignota se la probabilita' massima < soglia_ignota. Convexity va tagliata a 1 prima di applicarlo."
+ "unknown_threshold": 0.4,
+ "note": "z = (value - mean) / std; score_c = intercept_c + sum(weights_c * z); probability = softmax of the scores; unknown if the highest probability < unknown_threshold. Clip Convexity to 1 before applying it."
 }

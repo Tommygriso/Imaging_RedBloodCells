@@ -1,47 +1,47 @@
 # =====================================================================
-#  VALUTAZIONE SUL TEST DELLA REGRESSIONE LOGISTICA
+#  TEST-SET EVALUATION OF THE LOGISTIC REGRESSION
 #
-#  Applica al test il modello costruito sul training, SENZA imparare niente
-#  dal test:
-#   1. legge logistic_model.json (medie, deviazioni standard, pesi,
-#      costanti e soglia per l'ignota, tutti calcolati sul training);
-#   2. legge i descrittori delle cellule del test (results/test/cells_all.csv,
-#      scritto da macros/rbc_pipeline.ijm lanciata sulle immagini di test);
-#   3. standardizza i descrittori con medie e deviazioni standard DEL TRAINING,
-#      calcola le probabilita' dei 12 gruppi e assegna ogni cellula al gruppo
-#      piu' probabile, o all'ignota se la probabilita' piu' alta e' sotto la soglia;
-#   4. solo alla fine confronta con le etichette di Chula (results/test/labels.csv).
+#  Applies the model built on the training set to the test set, WITHOUT
+#  learning anything from the test set:
+#   1. reads logistic_model.json (means, standard deviations, weights,
+#      intercepts and unknown threshold, all computed on the training set);
+#   2. reads the descriptors of the test cells (results/test/cells_all.csv,
+#      written by macros/rbc_pipeline.ijm run on the test images);
+#   3. standardises the descriptors with the TRAINING means and standard
+#      deviations, computes the probabilities of the 12 classes and assigns each
+#      cell to the most probable class, or to "unknown" if the highest
+#      probability is below the threshold;
+#   4. only at the end compares with the Chula labels (results/test/labels.csv).
 #
-#  Regole (roadmap/exclusion_criteria.md, "Regole della fase di test"),
-#  per ogni etichetta di Chula dei gruppi 0-12:
-#   - esclusa se la sua cellula tocca il bordo o il bastoncino;
-#   - "non trovata" se non cade in nessuna cellula, nemmeno entro 5 px;
-#   - "unita" se la sua cellula contiene altre etichette;
-#   - altrimenti "trovata" (snapped comprese): la cellula viene classificata.
-#  Le etichette di classe 10 sono un controllo: non entrano nelle efficienze,
-#  si conta quante finiscono tra le ignote; se vengono assegnate a un gruppo
-#  contano come errori nella purezza di quel gruppo.
+#  Rules (README, test-phase rules), for each Chula label of classes 0-12:
+#   - excluded if its cell touches the image edge or the fiber;
+#   - "not found" if it falls in no cell, not even within 5 px;
+#   - "merged" if its cell contains other labels;
+#   - otherwise "found" (snapped included): the cell is classified.
+#  Class 10 labels are a control: they do not enter the efficiencies; we count
+#  how many end up as unknown, and if they are assigned to a class they count
+#  as errors in the purity of that class.
 #
-#  Definizioni (sommando su tutte le immagini, per ogni gruppo):
-#   efficienza di segmentazione  = trovate / etichette (escluse le escluse)
-#   efficienza di identificazione = corrette / trovate
-#   efficienza totale             = corrette / etichette
-#   purezza = corrette / etichette trovate (di qualunque gruppo, classe 10
-#             compresa) assegnate a quel gruppo
+#  Definitions (summed over all images, for each class):
+#   segmentation efficiency   = found / labels (excluded labels left out)
+#   identification efficiency = correct / found
+#   total efficiency          = correct / labels
+#   purity = correct / found labels (of any class, class 10 included)
+#            assigned to that class
 #
-#  Richiede: Python 3 con pandas e numpy.
-#  Uso:      python3 analysis/evaluate_test.py
-#            (opzioni: --test cartella con cells_all.csv e labels.csv,
-#                      --modello percorso di logistic_model.json, --out cartella)
+#  Requires: Python 3 with pandas and numpy.
+#  Usage:    python3 analysis/evaluate_test.py
+#            (options: --test folder with cells_all.csv and labels.csv,
+#                      --model path of logistic_model.json, --out folder)
 #  Output in analysis/test_results/:
-#     per_label_results.csv   una riga per etichetta di Chula: gruppo vero,
-#                                   esito, gruppo assegnato e probabilita',
-#                                   probabilita' del gruppo vero, secondo gruppo
-#     test_performance.csv          efficienze e purezza per gruppo
-#     migration_matrix.csv   righe = gruppo vero, colonne = gruppo assegnato,
-#                                   "ignota", "non trovata", "unita"
-#     test_summary.txt            tutto quanto sopra in forma leggibile, piu' il
-#                                   controllo sulla classe 10 e sulle probabilita'
+#     per_label_results.csv   one row per Chula label: true class, outcome,
+#                             assigned class and its probability, probability
+#                             of the true class, second most probable class
+#     test_performance.csv    efficiencies and purity per class
+#     migration_matrix.csv    rows = true class, columns = assigned class,
+#                             "unknown", "not found", "merged"
+#     test_summary.txt        all of the above in readable form, plus the
+#                             checks on class 10 and on the probabilities
 # =====================================================================
 
 import argparse
@@ -52,33 +52,35 @@ import numpy as np
 import pandas as pd
 
 CLASS_NAMES = {
-    0: "Normale", 1: "Macrocita", 2: "Microcita", 3: "Sferocita",
-    4: "Bersaglio", 5: "Stomatocita", 6: "Ovalocita", 7: "Dacriocita",
-    8: "Burr cell", 9: "Schistocita", 10: "Non categorizzata", 11: "Ipocromia",
-    12: "Ellittocita",
+    0: "Normal", 1: "Macrocyte", 2: "Microcyte", 3: "Spherocyte",
+    4: "Target cell", 5: "Stomatocyte", 6: "Ovalocyte", 7: "Teardrop",
+    8: "Burr cell", 9: "Schistocyte", 10: "Uncategorised", 11: "Hypochromia",
+    12: "Elliptocyte",
 }
+CONTROL_ROW = "10 Uncategorised (control)"
+FOUND = ["correct", "wrong class", "unknown"]   # outcomes of a found label of classes 0-12
 
 
-def nome(c):
-    return f"{c} {CLASS_NAMES[c]}" if c in CLASS_NAMES else "ignota"
+def name(c):
+    return f"{c} {CLASS_NAMES[c]}" if c in CLASS_NAMES else "unknown"
 
 
-def probabilita(model, cells):
-    """Matrice (cellule x gruppi) delle probabilita', con medie, dev. std. e pesi del training."""
-    X = cells[model["descrittori"]].to_numpy(float)
-    Z = (X - np.array(model["media"])) / np.array(model["dev_std"])
-    S = Z @ np.array(model["pesi"]).T + np.array(model["costanti"])
+def probabilities(model, cells):
+    """Matrix (cells x classes) of the probabilities, with the training means, std. devs. and weights."""
+    X = cells[model["descriptors"]].to_numpy(float)
+    Z = (X - np.array(model["mean"])) / np.array(model["std"])
+    S = Z @ np.array(model["weights"]).T + np.array(model["intercepts"])
     S -= S.max(axis=1, keepdims=True)
     P = np.exp(S)
     return P / P.sum(axis=1, keepdims=True)
 
 
-def mostra(percorso, root):
-    """Percorso relativo alla cartella del progetto, se ci sta dentro (cosi' il riepilogo non dipende dal computer)."""
+def rel_path(path, root):
+    """Path relative to the project folder, if inside it (so the summary does not depend on the computer)."""
     try:
-        return str(Path(percorso).resolve().relative_to(root))
+        return str(Path(path).resolve().relative_to(root))
     except ValueError:
-        return str(percorso)
+        return str(path)
 
 
 def main():
@@ -86,152 +88,153 @@ def main():
     root = here.parent
     ap = argparse.ArgumentParser()
     ap.add_argument("--test", default=str(root / "results" / "test"))
-    ap.add_argument("--modello", default=str(here / "training_results" / "logistic_model.json"))
+    ap.add_argument("--model", default=str(here / "training_results" / "logistic_model.json"))
     ap.add_argument("--out", default=str(here / "test_results"))
     a = ap.parse_args()
     test, out = Path(a.test), Path(a.out)
     for f in ("cells_all.csv", "labels.csv"):
         if not (test / f).exists():
-            raise SystemExit(f"ERRORE: non trovo {test / f}. Far girare prima la macro sulle immagini di test.")
+            raise SystemExit(f"ERROR: {test / f} not found. Run the macro on the test images first.")
     out.mkdir(parents=True, exist_ok=True)
 
-    model = json.load(open(a.modello))
-    gruppi = model["gruppi"]
-    soglia = model["soglia_ignota"]
+    model = json.load(open(a.model))
+    classes = model["classes"]
+    threshold = model["unknown_threshold"]
 
-    # 1) classificazione di tutte le cellule segmentate del test
+    # 1) classification of all segmented test cells
     cells = pd.read_csv(test / "cells_all.csv")
     cells["Convexity"] = cells["Convexity"].clip(upper=1.0)
-    P = probabilita(model, cells)
+    P = probabilities(model, cells)
     order = np.argsort(-P, axis=1)
-    g_arr = np.array(gruppi)
+    c_arr = np.array(classes)
     cells["p_max"] = P[np.arange(len(P)), order[:, 0]]
-    cells["assegnato"] = np.where(cells["p_max"] >= soglia, g_arr[order[:, 0]], -1)
-    cells["secondo"] = g_arr[order[:, 1]]
-    cells["p_secondo"] = P[np.arange(len(P)), order[:, 1]]
-    prob = pd.DataFrame(P, columns=gruppi)
+    cells["assigned"] = np.where(cells["p_max"] >= threshold, c_arr[order[:, 0]], -1)
+    cells["second"] = c_arr[order[:, 1]]
+    cells["p_second"] = P[np.arange(len(P)), order[:, 1]]
+    prob = pd.DataFrame(P, columns=classes)
 
-    # 2) esito di ogni etichetta di Chula
+    # 2) outcome of each Chula label
     lab = pd.read_csv(test / "labels.csv")
     lab = lab[lab["class"].between(0, 12)].reset_index(drop=True)
     idx = cells.reset_index().set_index(["image", "cell"])["index"]
     rows = []
     for _, r in lab.iterrows():
         c = int(r["class"])
-        base = {"image": int(r.image), "x": int(r.x), "y": int(r.y), "gruppo_vero": c,
-                "nome_gruppo_vero": CLASS_NAMES[c], "snapped": int(r.snapped), "cella": "",
-                "gruppo_assegnato": "", "prob_assegnato": np.nan, "prob_gruppo_vero": np.nan,
-                "secondo_gruppo": "", "prob_secondo": np.nan}
+        base = {"image": int(r.image), "x": int(r.x), "y": int(r.y), "true_class": c,
+                "true_class_name": CLASS_NAMES[c], "snapped": int(r.snapped), "cell": "",
+                "assigned_class": "", "prob_assigned": np.nan, "prob_true_class": np.nan,
+                "second_class": "", "prob_second": np.nan}
         if pd.isna(r.cell):
-            rows.append({**base, "esito": "non trovata"}); continue
+            rows.append({**base, "outcome": "not found"}); continue
         k = idx[(int(r.image), int(r.cell))]
         cl = cells.loc[k]
-        base["cella"] = int(r.cell)
-        if cl["bordo"] == 1:
-            rows.append({**base, "esito": "esclusa (bordo)"}); continue
-        if cl["bastoncino"] == 1:
-            rows.append({**base, "esito": "esclusa (bastoncino)"}); continue
-        if cl["unite"] == 1:
-            rows.append({**base, "esito": "unita"}); continue
-        ass = int(cl["assegnato"])
-        base.update({"gruppo_assegnato": ass, "prob_assegnato": round(float(cl["p_max"]), 4),
-                     "secondo_gruppo": int(cl["secondo"]), "prob_secondo": round(float(cl["p_secondo"]), 4)})
-        if c in gruppi:
-            base["prob_gruppo_vero"] = round(float(prob.loc[k, c]), 4)
+        base["cell"] = int(r.cell)
+        if cl["edge"] == 1:
+            rows.append({**base, "outcome": "excluded (edge)"}); continue
+        if cl["fiber"] == 1:
+            rows.append({**base, "outcome": "excluded (fiber)"}); continue
+        if cl["merged"] == 1:
+            rows.append({**base, "outcome": "merged"}); continue
+        ass = int(cl["assigned"])
+        base.update({"assigned_class": ass, "prob_assigned": round(float(cl["p_max"]), 4),
+                     "second_class": int(cl["second"]), "prob_second": round(float(cl["p_second"]), 4)})
+        if c in classes:
+            base["prob_true_class"] = round(float(prob.loc[k, c]), 4)
         if ass == -1:
-            esito = "ignota"
+            outcome = "unknown"
         elif c == 10:
-            esito = "classe 10 assegnata a un gruppo"
+            outcome = "class 10 assigned to a class"
         elif ass == c:
-            esito = "corretta"
+            outcome = "correct"
         else:
-            esito = "gruppo sbagliato"
-        rows.append({**base, "esito": esito})
+            outcome = "wrong class"
+        rows.append({**base, "outcome": outcome})
     R = pd.DataFrame(rows)
     R.to_csv(out / "per_label_results.csv", index=False)
 
-    # 3) prestazioni per gruppo
-    valid = R[~R["esito"].str.startswith("esclusa")]
-    trovate_tutte = valid[valid["esito"].isin(["corretta", "gruppo sbagliato", "ignota", "classe 10 assegnata a un gruppo"])]
+    # 3) performance per class
+    valid = R[~R["outcome"].str.startswith("excluded")]
+    all_found = valid[valid["outcome"].isin(FOUND + ["class 10 assigned to a class"])]
     perf = []
-    for c in gruppi:
-        v = valid[valid.gruppo_vero == c]
+    for c in classes:
+        v = valid[valid.true_class == c]
         n = len(v)
-        trov = v["esito"].isin(["corretta", "gruppo sbagliato", "ignota"]).sum()
-        corr = (v["esito"] == "corretta").sum()
-        assegn = (trovate_tutte["gruppo_assegnato"] == c).sum()
+        found = v["outcome"].isin(FOUND).sum()
+        correct = (v["outcome"] == "correct").sum()
+        assigned = (all_found["assigned_class"] == c).sum()
         perf.append({
-            "gruppo": nome(c), "etichette": n,
-            "non_trovate": (v["esito"] == "non trovata").sum(), "unite": (v["esito"] == "unita").sum(),
-            "trovate": trov, "corrette": corr, "ignote": (v["esito"] == "ignota").sum(),
-            "assegnate_al_gruppo": assegn,
-            "eff_segmentazione": trov / n if n else np.nan,
-            "eff_identificazione": corr / trov if trov else np.nan,
-            "eff_totale": corr / n if n else np.nan,
-            "purezza": corr / assegn if assegn else np.nan,
+            "class": name(c), "labels": n,
+            "not_found": (v["outcome"] == "not found").sum(), "merged": (v["outcome"] == "merged").sum(),
+            "found": found, "correct": correct, "unknown": (v["outcome"] == "unknown").sum(),
+            "assigned_to_class": assigned,
+            "seg_efficiency": found / n if n else np.nan,
+            "id_efficiency": correct / found if found else np.nan,
+            "total_efficiency": correct / n if n else np.nan,
+            "purity": correct / assigned if assigned else np.nan,
         })
     perf = pd.DataFrame(perf)
     perf.round(4).to_csv(out / "test_performance.csv", index=False)
 
-    # 4) matrice di migrazione: righe = gruppo vero (piu' la classe 10 come controllo)
-    def colonna(e, g):
-        if e in ("non trovata", "unita"):
-            return e
-        return "ignota" if g == -1 else nome(int(g))
+    # 4) migration matrix: rows = true class (plus class 10 as the control)
+    def column(o, c):
+        if o in ("not found", "merged"):
+            return o
+        return "unknown" if c == -1 else name(int(c))
     vv = valid.copy()
-    vv["colonna"] = [colonna(e, g) for e, g in zip(vv["esito"], vv["gruppo_assegnato"].replace("", -1))]
-    righe = [nome(c) for c in gruppi] + ["10 Non categorizzata (controllo)"]
-    vv["riga"] = [nome(c) if c in gruppi else "10 Non categorizzata (controllo)" for c in vv.gruppo_vero]
-    colonne = [nome(c) for c in gruppi] + ["ignota", "non trovata", "unita"]
-    mig = pd.crosstab(vv["riga"], vv["colonna"]).reindex(index=righe, columns=colonne, fill_value=0)
+    # "" (no assigned class) only occurs for "not found" and "merged", handled above
+    vv["assigned"] = [column(o, c) for o, c in zip(vv["outcome"], vv["assigned_class"])]
+    row_names = [name(c) for c in classes] + [CONTROL_ROW]
+    vv["true_class"] = [name(c) if c in classes else CONTROL_ROW for c in vv.true_class]
+    col_names = [name(c) for c in classes] + ["unknown", "not found", "merged"]
+    mig = pd.crosstab(vv["true_class"], vv["assigned"]).reindex(index=row_names, columns=col_names, fill_value=0)
     mig.to_csv(out / "migration_matrix.csv")
 
-    # 5) riepilogo leggibile
+    # 5) readable summary
     pct = lambda x: "-" if pd.isna(x) else f"{100 * x:.1f}%"
-    t = ["RISULTATI SUL TEST - regressione logistica", "",
-         f"Modello: {mostra(a.modello, root)} (costruito sul training, applicato senza ritocchi)",
-         f"Soglia per l'ignota: {soglia}",
-         f"Etichette di Chula dei gruppi 0-12 nel test: {len(R)}; escluse: bordo {(R.esito == 'esclusa (bordo)').sum()}, "
-         f"bastoncino {(R.esito == 'esclusa (bastoncino)').sum()}; valutate: {len(valid)}.", "",
-         "EFFICIENZE E PUREZZA PER GRUPPO", "",
-         f"{'Gruppo':<18}{'etich.':>7}{'non tr.':>8}{'unite':>7}{'trovate':>8}{'corrette':>9}{'ignote':>7}"
-         f"{'segm.':>8}{'ident.':>8}{'totale':>8}{'purezza':>9}"]
+    t = ["TEST RESULTS - logistic regression", "",
+         f"Model: {rel_path(a.model, root)} (built on the training set, applied unchanged)",
+         f"Unknown threshold: {threshold}",
+         f"Chula labels of classes 0-12 in the test set: {len(R)}; excluded: edge {(R.outcome == 'excluded (edge)').sum()}, "
+         f"fiber {(R.outcome == 'excluded (fiber)').sum()}; evaluated: {len(valid)}.", "",
+         "EFFICIENCY AND PURITY PER CLASS", "",
+         f"{'Class':<18}{'labels':>7}{'not f.':>8}{'merged':>7}{'found':>8}{'correct':>9}{'unkn.':>7}"
+         f"{'seg.':>8}{'ident.':>8}{'total':>8}{'purity':>9}"]
     for _, r in perf.iterrows():
-        t.append(f"{r.gruppo:<18}{r.etichette:>7}{r.non_trovate:>8}{r.unite:>7}{r.trovate:>8}{r.corrette:>9}{r.ignote:>7}"
-                 f"{pct(r.eff_segmentazione):>8}{pct(r.eff_identificazione):>8}{pct(r.eff_totale):>8}{pct(r.purezza):>9}")
-    t.append(f"{'Media sui gruppi':<64}{pct(perf.eff_segmentazione.mean()):>8}{pct(perf.eff_identificazione.mean()):>8}"
-             f"{pct(perf.eff_totale.mean()):>8}{pct(perf.purezza.mean()):>9}")
-    tot = perf[["etichette", "trovate", "corrette"]].sum()
-    t.append(f"{'Tutte le etichette':<64}{pct(tot.trovate / tot.etichette):>8}{pct(tot.corrette / tot.trovate):>8}"
-             f"{pct(tot.corrette / tot.etichette):>8}")
-    t += ["", "segm. = trovate / etichette;  ident. = corrette / trovate;  totale = corrette / etichette;",
-          "purezza = corrette / cellule trovate assegnate al gruppo (classe 10 compresa).", ""]
+        t.append(f"{r['class']:<18}{r.labels:>7}{r.not_found:>8}{r.merged:>7}{r.found:>8}{r.correct:>9}{r.unknown:>7}"
+                 f"{pct(r.seg_efficiency):>8}{pct(r.id_efficiency):>8}{pct(r.total_efficiency):>8}{pct(r.purity):>9}")
+    t.append(f"{'Mean over the classes':<64}{pct(perf.seg_efficiency.mean()):>8}{pct(perf.id_efficiency.mean()):>8}"
+             f"{pct(perf.total_efficiency.mean()):>8}{pct(perf.purity.mean()):>9}")
+    tot = perf[["labels", "found", "correct"]].sum()
+    t.append(f"{'All labels':<64}{pct(tot.found / tot.labels):>8}{pct(tot.correct / tot.found):>8}"
+             f"{pct(tot.correct / tot.labels):>8}")
+    t += ["", "seg. = found / labels;  ident. = correct / found;  total = correct / labels;",
+          "purity = correct / found cells assigned to the class (class 10 included).", ""]
 
-    c10 = valid[valid.gruppo_vero == 10]
-    c10t = c10[c10["esito"].isin(["ignota", "classe 10 assegnata a un gruppo"])]
-    t += ["CONTROLLO SULLA CLASSE 10 (non categorizzata)", "",
-          f"Etichette di classe 10 valutate: {len(c10)}; non trovate o unite: {len(c10) - len(c10t)}; trovate: {len(c10t)}.",
-          f"Di quelle trovate, ignote: {(c10t.esito == 'ignota').sum()}"
-          + (f" ({pct((c10t.esito == 'ignota').mean())})" if len(c10t) else "")
-          + f"; assegnate a un gruppo: {(c10t.esito != 'ignota').sum()}.", ""]
+    c10 = valid[valid.true_class == 10]
+    c10f = c10[c10["outcome"].isin(["unknown", "class 10 assigned to a class"])]
+    t += ["CHECK ON CLASS 10 (uncategorised)", "",
+          f"Class 10 labels evaluated: {len(c10)}; not found or merged: {len(c10) - len(c10f)}; found: {len(c10f)}.",
+          f"Of those found, unknown: {(c10f.outcome == 'unknown').sum()}"
+          + (f" ({pct((c10f.outcome == 'unknown').mean())})" if len(c10f) else "")
+          + f"; assigned to a class: {(c10f.outcome != 'unknown').sum()}.", ""]
 
-    gg = valid[valid.gruppo_vero.isin(gruppi) & valid["esito"].isin(["corretta", "gruppo sbagliato"])]
-    ok, ko = gg[gg.esito == "corretta"], gg[gg.esito == "gruppo sbagliato"]
-    ign = valid[valid.esito == "ignota"]
-    t += ["CONTROLLO SULLE PROBABILITA'", "",
-          f"Probabilita' media del gruppo assegnato: assegnazioni corrette {ok.prob_assegnato.mean():.2f} "
-          f"({len(ok)}), assegnazioni sbagliate {ko.prob_assegnato.mean():.2f} ({len(ko)}).",
-          f"Nelle assegnazioni sbagliate, probabilita' media del gruppo vero: {ko.prob_gruppo_vero.mean():.2f}; "
-          f"il gruppo vero era il secondo piu' probabile nel {pct((ko.secondo_gruppo == ko.gruppo_vero).mean())} dei casi.",
-          f"Cellule ignote: {len(ign)}, probabilita' massima media {ign.prob_assegnato.mean():.2f}.",
-          "Se le assegnazioni sbagliate hanno probabilita' piu' basse di quelle corrette, il modello",
-          "\"sa quando non sa\" e la soglia per l'ignota ha senso.", "",
-          "MATRICE DI MIGRAZIONE (righe = gruppo vero, colonne = gruppo assegnato o esito)", "",
+    gg = valid[valid.true_class.isin(classes) & valid["outcome"].isin(["correct", "wrong class"])]
+    ok, ko = gg[gg.outcome == "correct"], gg[gg.outcome == "wrong class"]
+    unk = valid[valid.outcome == "unknown"]
+    t += ["CHECK ON THE PROBABILITIES", "",
+          f"Mean probability of the assigned class: correct assignments {ok.prob_assigned.mean():.2f} "
+          f"({len(ok)}), wrong assignments {ko.prob_assigned.mean():.2f} ({len(ko)}).",
+          f"In the wrong assignments, mean probability of the true class: {ko.prob_true_class.mean():.2f}; "
+          f"the true class was the second most probable in {pct((ko.second_class == ko.true_class).mean())} of the cases.",
+          f"Unknown cells: {len(unk)}, mean highest probability {unk.prob_assigned.mean():.2f}.",
+          "If the wrong assignments have lower probabilities than the correct ones, the model",
+          "\"knows when it does not know\" and the unknown threshold makes sense.", "",
+          "MIGRATION MATRIX (rows = true class, columns = assigned class or outcome)", "",
           mig.to_string(), "",
-          "La stessa matrice in percentuale della riga:", "",
+          "The same matrix as a percentage of the row:", "",
           (mig.div(mig.sum(axis=1).replace(0, np.nan), axis=0) * 100).round(1).to_string()]
     (out / "test_summary.txt").write_text("\n".join(t) + "\n", encoding="utf-8")
-    print(f"Risultati salvati in {out}")
+    print(f"Results saved in {out}")
 
 
 if __name__ == "__main__":

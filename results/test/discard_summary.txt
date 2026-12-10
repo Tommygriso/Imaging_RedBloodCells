@@ -1,76 +1,76 @@
-RIEPILOGO DEGLI SCARTI - macro di training v2
-Data: 5/12/2026   Immagini: 172   (con il controllo del bastoncino: 0)
-Cartella immagini: /home/claude/split/test/Dataset/
+DISCARD SUMMARY - training macro v2
+Date: 5/12/2026   Images: 172   (with the fiber check: 0)
+Image folder: /home/claude/split/test/Dataset/
 
-1) CELLULE SEGMENTATE DALLA MACRO
+1) CELLS SEGMENTED BY THE MACRO
 
-Oggetti segmentati                   16466
-  senza etichetta (scartati)         10941    66.4%  degli oggetti
-  con etichetta                       5525    33.6%  degli oggetti
+Segmented objects                    16466
+  unlabeled (discarded)              10941    66.4%  of the objects
+  labeled                             5525    33.6%  of the objects
 
-Delle 5525 cellule con etichetta:
-  buone (cells_good.csv)              5173    93.6%
-  scartate                             352     6.4%
-    classe_10                           37     0.7%
-    unite                               19     0.3%
-    bordo                              269     4.9%
-    bastoncino                           0     0.0%
+Of the 5525 labeled cells:
+  good (cells_good.csv)               5173    93.6%
+  discarded                            352     6.4%
+    class_10                            37     0.7%
+    merged                              19     0.3%
+    edge                               269     4.9%
+    fiber                                0     0.0%
     snapped                             27     0.5%
 
-Ogni cellula e' contata una volta sola, sotto il primo motivo nell'ordine:
-senza_etichetta, classe_10, unite, bordo, bastoncino, snapped.
+Each cell is counted only once, under the first reason in this order:
+unlabeled, class_10, merged, edge, fiber, snapped.
 
-Cellule segmentate che hanno ciascun problema, anche insieme ad altri:
-  senza_etichetta                    10941    66.4%  degli oggetti
-  classe_10                             37     0.2%  degli oggetti
-  unite                                 19     0.1%  degli oggetti
-  bordo                               3369    20.5%  degli oggetti
-  bastoncino                             0     0.0%  degli oggetti
-  snapped                               44     0.3%  degli oggetti
+Segmented cells with each problem, alone or together with others:
+  unlabeled                          10941    66.4%  of the objects
+  class_10                              37     0.2%  of the objects
+  merged                                19     0.1%  of the objects
+  edge                                3369    20.5%  of the objects
+  fiber                                  0     0.0%  of the objects
+  snapped                               44     0.3%  of the objects
 
-2) ETICHETTE DI CHULA PER GRUPPO (numero di etichette)
+2) CHULA LABELS PER CLASS (number of labels)
 
-Gruppo                    totale     buona  non_trov     unite     bordo   bastonc   snapped classe_10
-0 Normale                   1588      1508         3         9        67         0         1         0
-1 Macrocita                  172       166         0         0         5         0         1         0
-2 Microcita                  116       112         0         1         3         0         0         0
-3 Sferocita                  878       812         0         5        60         0         1         0
-4 Bersaglio                  706       633         8         8        51         0         6         0
-5 Stomatocita                473       449         0         0        24         0         0         0
-6 Ovalocita                  539       499         0         1        37         0         2         0
-7 Dacriocita                  76        75         0         0         1         0         0         0
+Class                      total      good not_found    merged      edge     fiber   snapped  class_10
+0 Normal                    1588      1508         3         9        67         0         1         0
+1 Macrocyte                  172       166         0         0         5         0         1         0
+2 Microcyte                  116       112         0         1         3         0         0         0
+3 Spherocyte                 878       812         0         5        60         0         1         0
+4 Target cell                706       633         8         8        51         0         6         0
+5 Stomatocyte                473       449         0         0        24         0         0         0
+6 Ovalocyte                  539       499         0         1        37         0         2         0
+7 Teardrop                    76        75         0         0         1         0         0         0
 8 Burr cell                  194       187         0         0         5         0         2         0
-9 Schistocita                230       204         3         6         6         0        11         0
-10 Non categorizzata          46         0         1         8         0         0         0        37
-11 Ipocromia                 265       247         7         0        10         0         1         0
-12 Ellittocita               283       281         0         0         0         0         2         0
-Totale                      5566      5173        22        38       269         0        27        37
+9 Schistocyte                230       204         3         6         6         0        11         0
+10 Uncategorised              46         0         1         8         0         0         0        37
+11 Hypochromia               265       247         7         0        10         0         1         0
+12 Elliptocyte               283       281         0         0         0         0         2         0
+Total                       5566      5173        22        38       269         0        27        37
 
-   Le stesse righe in percentuale delle etichette del gruppo
+   The same rows as a percentage of the labels of the class
 
-Gruppo                    totale     buona  non_trov     unite     bordo   bastonc   snapped classe_10
-0 Normale                   1588     95.0%      0.2%      0.6%      4.2%      0.0%      0.1%      0.0%
-1 Macrocita                  172     96.5%      0.0%      0.0%      2.9%      0.0%      0.6%      0.0%
-2 Microcita                  116     96.6%      0.0%      0.9%      2.6%      0.0%      0.0%      0.0%
-3 Sferocita                  878     92.5%      0.0%      0.6%      6.8%      0.0%      0.1%      0.0%
-4 Bersaglio                  706     89.7%      1.1%      1.1%      7.2%      0.0%      0.8%      0.0%
-5 Stomatocita                473     94.9%      0.0%      0.0%      5.1%      0.0%      0.0%      0.0%
-6 Ovalocita                  539     92.6%      0.0%      0.2%      6.9%      0.0%      0.4%      0.0%
-7 Dacriocita                  76     98.7%      0.0%      0.0%      1.3%      0.0%      0.0%      0.0%
+Class                      total      good not_found    merged      edge     fiber   snapped  class_10
+0 Normal                    1588     95.0%      0.2%      0.6%      4.2%      0.0%      0.1%      0.0%
+1 Macrocyte                  172     96.5%      0.0%      0.0%      2.9%      0.0%      0.6%      0.0%
+2 Microcyte                  116     96.6%      0.0%      0.9%      2.6%      0.0%      0.0%      0.0%
+3 Spherocyte                 878     92.5%      0.0%      0.6%      6.8%      0.0%      0.1%      0.0%
+4 Target cell                706     89.7%      1.1%      1.1%      7.2%      0.0%      0.8%      0.0%
+5 Stomatocyte                473     94.9%      0.0%      0.0%      5.1%      0.0%      0.0%      0.0%
+6 Ovalocyte                  539     92.6%      0.0%      0.2%      6.9%      0.0%      0.4%      0.0%
+7 Teardrop                    76     98.7%      0.0%      0.0%      1.3%      0.0%      0.0%      0.0%
 8 Burr cell                  194     96.4%      0.0%      0.0%      2.6%      0.0%      1.0%      0.0%
-9 Schistocita                230     88.7%      1.3%      2.6%      2.6%      0.0%      4.8%      0.0%
-10 Non categorizzata          46      0.0%      2.2%     17.4%      0.0%      0.0%      0.0%     80.4%
-11 Ipocromia                 265     93.2%      2.6%      0.0%      3.8%      0.0%      0.4%      0.0%
-12 Ellittocita               283     99.3%      0.0%      0.0%      0.0%      0.0%      0.7%      0.0%
-Totale                      5566     92.9%      0.4%      0.7%      4.8%      0.0%      0.5%      0.7%
+9 Schistocyte                230     88.7%      1.3%      2.6%      2.6%      0.0%      4.8%      0.0%
+10 Uncategorised              46      0.0%      2.2%     17.4%      0.0%      0.0%      0.0%     80.4%
+11 Hypochromia               265     93.2%      2.6%      0.0%      3.8%      0.0%      0.4%      0.0%
+12 Elliptocyte               283     99.3%      0.0%      0.0%      0.0%      0.0%      0.7%      0.0%
+Total                       5566     92.9%      0.4%      0.7%      4.8%      0.0%      0.5%      0.7%
 
-NOTE
-- buona: l'etichetta e' l'unica in una cellula che non ha nessun motivo di scarto;
-  le etichette buone sono tante quante le righe di cells_good.csv.
-- non_trov: il punto di Chula non cade in nessuna cellula, nemmeno con la tolleranza di 5 px.
-- Le altre colonne danno il motivo di scarto della cellula in cui cade l'etichetta,
-  con lo stesso ordine di priorita' della sezione 1.
-- unite: nella sezione 1 si contano le cellule (una cellula unita contiene 2 o piu' etichette),
-  nella sezione 2 le etichette.
-- Due cellule unite in un solo contorno con una sola etichetta non si possono riconoscere
-  dalle etichette: finiscono tra le buone o tra le senza etichetta e non sono contate qui.
+NOTES
+- good: the label is the only one in a cell that has no discard reason;
+  there are as many good labels as rows in cells_good.csv.
+- not_found: the Chula point falls in no cell, not even with the tolerance of 5 px.
+- The other columns give the discard reason of the cell the label falls in,
+  with the same priority order as in section 1.
+- merged: section 1 counts the cells (a merged cell contains 2 or more labels),
+  section 2 counts the labels.
+- Two cells merged in a single contour with a single label cannot be recognised
+  from the labels: they end up among the good or the unlabeled cells and are not counted here.

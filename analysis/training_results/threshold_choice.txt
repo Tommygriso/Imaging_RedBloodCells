@@ -1,9 +1,9 @@
-SCELTA DELLA SOGLIA PER L'IGNOTA (sulle cellule di training)
+CHOICE OF THE UNKNOWN THRESHOLD (on the training cells)
 
-Una cellula e' ignota se nessun gruppo ha probabilita' almeno pari alla soglia.
-Per ogni soglia: quota di ignote, ed efficienza, purezza e F1 medi sui 12 gruppi.
+A cell is unknown if no class has a probability at least equal to the threshold.
+For each threshold: fraction of unknown cells, and mean efficiency, purity and F1 over the 12 classes.
 
-Soglia       ignote  efficienza   purezza      F1
+Threshold   unknown  efficiency    purity      F1
 0.00           0.0%       77.5%     65.3%   0.689
 0.30           3.2%       76.7%     66.5%   0.691
 0.40          15.8%       72.8%     70.5%   0.693
@@ -11,5 +11,5 @@ Soglia       ignote  efficienza   purezza      F1
 0.60          49.2%       55.3%     80.8%   0.624
 0.70          62.3%       45.3%     85.3%   0.553
 
-Scelta: 0.40 (F1 medio piu' alto).
-Attenzione: sono valori sul training, ottimistici. Il giudizio vero e' sul test.
+Chosen: 0.40 (highest mean F1).
+Note: these are training values, hence optimistic. The real judgement is on the test set.

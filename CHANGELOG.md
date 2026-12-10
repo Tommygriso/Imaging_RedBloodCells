@@ -79,7 +79,6 @@ The results are the same as in v3: same macro, same model, same numbers.
 - The model `analysis/training_results/logistic_model.json` was converted, not retrained: only the key names changed, every number is the one of v3. Retraining on another computer gives slightly different weights and results (up to about one point per group), because the numerical libraries round differently.
 - The content of `roadmap/` moved into the README; the roadmap PDFs were removed (they are still in the `v3` tag).
 - `VERSIONS.md` renamed to `CHANGELOG.md`.
-- The software versions used are listed in `requirements.txt` and in the README.
 
 ## Etichette su GitHub
 

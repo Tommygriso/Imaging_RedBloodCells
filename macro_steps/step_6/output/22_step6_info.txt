@@ -1,22 +1,22 @@
-STEP 6 - Motivo di scarto di ogni cellula
-Immagine: 22.jpg (640 x 480 pixel)
-Ogni riga: chiave = valore   (spiegazione)
+STEP 6 - Discard reason of each cell
+Image: 22.jpg (640 x 480 pixels)
+Each line: key = value   (explanation)
 
-cellule = 110
-buone = 74 (67.3%)   (contorno verde: entrano nel training)
+cells = 110
+good = 74 (67.3%)   (green outline: they enter the training set)
 
-Scartate, per primo motivo (ordine di priorita'):
-senza_etichetta = 12   (contorno giallo)
-classe_10 = 1   (contorno bianco)
-unite = 0   (contorno magenta)
-bordo = 17   (contorno blu)
-bastoncino = 6   (contorno azzurro)
-snapped = 0   (contorno arancione)
+Discarded, by first reason (priority order):
+unlabeled = 12   (yellow outline)
+class_10 = 1   (white outline)
+merged = 0   (magenta outline)
+edge = 17   (blue outline)
+fiber = 6   (cyan outline)
+snapped = 0   (orange outline)
 
-Cellule con ciascun problema, anche insieme ad altri:
-senza_etichetta = 12
-classe_10 = 1
-unite = 0
-bordo = 26
-bastoncino = 9
+Cells with each problem, alone or together with others:
+unlabeled = 12
+class_10 = 1
+merged = 0
+edge = 26
+fiber = 9
 snapped = 1

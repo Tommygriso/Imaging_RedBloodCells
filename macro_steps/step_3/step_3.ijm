@@ -1,99 +1,99 @@
 // =====================================================================
-//  STEP 3 - Separazione delle cellule a contatto: watershed solo sugli ammassi
-//  (macro principale, sezione "3) watershed solo sugli ammassi")
+//  STEP 3 - Separating touching cells: watershed on the clumps only
+//  (main macro, section "3) watershed on the clumps only")
 //
-//  Un oggetto piu' grande di 1,5 volte l'area mediana e' un ammasso: solo li' si usa il
-//  watershed, cosi' le cellule singole (anche allungate) non vengono tagliate.
-//  Salva in step_3/output, per ogni immagine:
-//    <n>_step3a_single_objects.png              oggetti non toccati dal watershed
-//    <n>_step3b_clumps_before_ws.png     ammassi prima del watershed
-//    <n>_step3c_clumps_after_ws.png      ammassi dopo il watershed
-//    <n>_step3d_final_mask.png      singoli + ammassi separati
-//    <n>_step3e_watershed_cuts.png      sull'immagine originale: ammassi in giallo, tagli in rosso
+//  An object larger than 1.5 times the median area is a clump: only there is the
+//  watershed used, so single cells (even elongated ones) are not cut.
+//  Saves in step_3/output, for each image:
+//    <n>_step3a_single_objects.png      objects not touched by the watershed
+//    <n>_step3b_clumps_before_ws.png    clumps before the watershed
+//    <n>_step3c_clumps_after_ws.png     clumps after the watershed
+//    <n>_step3d_final_mask.png          singles + split clumps
+//    <n>_step3e_watershed_cuts.png      on the original image: clumps in yellow, cuts in red
 //    <n>_step3_info.txt
 // =====================================================================
 
 // ---------------------------------------------------------------------
-//  Parametri: uguali a macros/rbc_pipeline.ijm (non cambiarli qui da soli)
+//  Parameters: same as macros/rbc_pipeline.ijm (do not change them here alone)
 // ---------------------------------------------------------------------
-var ROLLING      = 50;    // raggio del rolling ball per lo sfondo (px)
-var MIN_OBJ      = 200;   // area minima (px) per il calcolo della mediana
-var CLUMP_K      = 1.5;   // ammasso = oggetto piu' grande di CLUMP_K * mediana
-var AMIN_K       = 0.15;  // oggetti tenuti: da AMIN_K * mediana ...
-var AMAX_K       = 3.0;   // ... ad AMAX_K * mediana
-var SNAP_R       = 5;     // tolleranza (px) per le etichette appena fuori dal contorno
-var CENTER_SCALE = 0.5;   // regione centrale per CenterRatio
-var N_HARM       = 8;     // armoniche dei descrittori di Fourier
-var FIBER_FIRST  = 1;     // immagini con il bastoncino: da FIBER_FIRST ...
-var FIBER_LAST   = 49;    // ... a FIBER_LAST
+var ROLLING      = 50;    // rolling-ball radius for the background (px)
+var MIN_OBJ      = 200;   // minimum area (px) for the median computation
+var CLUMP_K      = 1.5;   // clump = object larger than CLUMP_K * median
+var AMIN_K       = 0.15;  // objects kept: from AMIN_K * median ...
+var AMAX_K       = 3.0;   // ... to AMAX_K * median
+var SNAP_R       = 5;     // tolerance (px) for labels just outside the outline
+var CENTER_SCALE = 0.5;   // central region for CenterRatio
+var N_HARM       = 8;     // harmonics of the Fourier descriptors
+var FIBER_FIRST  = 1;     // images with the fiber: from FIBER_FIRST ...
+var FIBER_LAST   = 49;    // ... to FIBER_LAST
 
-// stato condiviso tra le funzioni comuni
+// state shared by the common functions
 var ROOT = "";  var FIBER_PATH = "";  var INFO = "";
 var W = 0;  var H = 0;  var PEAK = 0;  var OTSU = 0;  var AMED = 0;  var NOBJ = 0;
 var NCLUMP = 0;  var NALL = 0;  var FIBER_IMG = 0;
-var IS_EDGE;  var ON_FIBER;  var NPTS;  var CLS;  var CELLSNAP;  var FLAGS;  var CELLMOT;
+var IS_EDGE;  var ON_FIBER;  var NPTS;  var CLS;  var CELLSNAP;  var FLAGS;  var CELLREASON;
 var LABX;  var LABY;  var LABC;  var LABV;  var LABS;
-var MOT;  var QC_COL;  var CLASS_NAMES;
+var REASON;  var QC_COL;  var CLASS_NAMES;
 
-out = inizia("step_3");
-imgs = elencoImmagini();
+out = setup("step_3");
+imgs = listImages();
 for (f = 0; f < imgs.length; f++) {
-    base = nomeBase(imgs[f]);
-    orig = apri(imgs[f], "orig");
+    base = baseName(imgs[f]);
+    orig = openImage(imgs[f], "orig");
     pipeline(orig, base, 3);
-    infoInizio(3, "Separazione delle cellule a contatto (watershed sugli ammassi)", base);
+    infoStart(3, "Separating touching cells (watershed on the clumps)", base);
 
-    salva("singles", out + base + "_step3a_single_objects.png");
-    salva("clumps_prima", out + base + "_step3b_clumps_before_ws.png");
-    salva("clumps", out + base + "_step3c_clumps_after_ws.png");
-    salva("final", out + base + "_step3d_final_mask.png");
+    saveCopy("singles", out + base + "_step3a_single_objects.png");
+    saveCopy("clumps_before", out + base + "_step3b_clumps_before_ws.png");
+    saveCopy("clumps", out + base + "_step3c_clumps_after_ws.png");
+    saveCopy("final", out + base + "_step3d_final_mask.png");
 
-    imageCalculator("Difference create", "clumps_prima", "clumps");
-    rename("tagli");
-    pTagli = pixelBianchi("tagli");
-    nSingoli = contaOggetti("singles", 0, "Infinity");
-    nDopo = contaOggetti("clumps", 0, "Infinity");
-    nFinale = contaOggetti("final", 0, "Infinity");
-    apri(imgs[f], "vis");
-    sovrapponiMaschera("clumps_prima", "vis", "yellow", 1, "");
-    sovrapponiMaschera("tagli", "vis", "", 0, "red");
-    salvaConOverlay("vis", out + base + "_step3e_watershed_cuts.png");
+    imageCalculator("Difference create", "clumps_before", "clumps");
+    rename("cuts");
+    pCuts = whitePixels("cuts");
+    nSingles = countObjects("singles", 0, "Infinity");
+    nAfter = countObjects("clumps", 0, "Infinity");
+    nFinal = countObjects("final", 0, "Infinity");
+    openImage(imgs[f], "vis");
+    overlayMask("clumps_before", "vis", "yellow", 1, "");
+    overlayMask("cuts", "vis", "", 0, "red");
+    saveWithOverlay("vis", out + base + "_step3e_watershed_cuts.png");
 
-    info("area_mediana_px", AMED, "dallo step 2");
-    info("soglia_ammasso_px", d2s(CLUMP_K * AMED, 0), "" + CLUMP_K + " x area mediana: oltre questa area un oggetto e' un ammasso");
-    info("oggetti_singoli", nSingoli, "oggetti sotto la soglia, lasciati come sono");
-    info("ammassi", NCLUMP, "oggetti sopra la soglia, passati al watershed");
-    info("pezzi_dopo_watershed", nDopo, "oggetti in cui sono stati divisi gli ammassi");
-    info("pixel_di_taglio", pTagli, "linee di 1 pixel tracciate dal watershed");
-    info("oggetti_maschera_finale", nFinale, "singoli + pezzi, prima del filtro sull'area dello step 4");
-    infoSalva(out + base + "_step3_info.txt");
+    info("median_area_px", AMED, "from step 2");
+    info("clump_threshold_px", d2s(CLUMP_K * AMED, 0), "" + CLUMP_K + " x median area: above this area an object is a clump");
+    info("single_objects", nSingles, "objects below the threshold, left as they are");
+    info("clumps", NCLUMP, "objects above the threshold, passed to the watershed");
+    info("pieces_after_watershed", nAfter, "objects the clumps were split into");
+    info("cut_pixels", pCuts, "1-pixel lines drawn by the watershed");
+    info("final_mask_objects", nFinal, "singles + pieces, before the area filter of step 4");
+    infoSave(out + base + "_step3_info.txt");
     run("Close All");
 }
-fine(3, imgs.length, out);
+finish(3, imgs.length, out);
 
 // =====================================================================
-//  FUNZIONI COMUNI
-//  Questo blocco e' identico in tutti gli step. Le parti di elaborazione
-//  (preelabora, segmenta, ammassi, oggetti, bordoBastoncino, etichette,
-//  motivi, descrittori) sono copiate da macros/rbc_pipeline.ijm, nello
-//  stesso ordine: se si cambia la macro principale vanno aggiornate qui,
-//  in tutti gli step. verify.py controlla che i risultati coincidano.
+//  SHARED FUNCTIONS
+//  This block is identical in all the steps. The processing parts
+//  (preprocess, segment, splitClumps, findObjects, checkFiber, matchLabels,
+//  discardReasons, descriptors) are copied from macros/rbc_pipeline.ijm, in the
+//  same order: if the main macro changes they must be updated here,
+//  in every step. verify.py checks that the results match.
 // =====================================================================
 
-// ---- avvio: cartelle e impostazioni globali (come nella macro principale) ----
-function inizia(cartellaStep) {
+// ---- start: folders and global settings (as in the main macro) ----
+function setup(stepFolder) {
     requires("1.53");
-    ROOT = cartellaPassaggi();
+    ROOT = stepsFolder();
     FIBER_PATH = ROOT + ".." + File.separator + "macros" + File.separator + "fiber_mask.png";
     if (!File.exists(FIBER_PATH)) {
-        print("Attenzione: macros/fiber_mask.png non trovata accanto a macro_steps: niente controllo del bastoncino.");
+        print("Warning: macros/fiber_mask.png not found next to macro_steps: no fiber check.");
         FIBER_PATH = "";
     }
-    MOT    = newArray("buona", "senza_etichetta", "classe_10", "unite", "bordo", "bastoncino", "snapped");
+    REASON = newArray("good", "unlabeled", "class_10", "merged", "edge", "fiber", "snapped");
     QC_COL = newArray("green", "yellow", "white", "magenta", "blue", "cyan", "orange");
-    CLASS_NAMES = newArray("Normale", "Macrocita", "Microcita", "Sferocita", "Bersaglio",
-                           "Stomatocita", "Ovalocita", "Dacriocita", "Burr cell", "Schistocita",
-                           "Non categorizzata", "Ipocromia", "Ellittocita");
+    CLASS_NAMES = newArray("Normal", "Macrocyte", "Microcyte", "Spherocyte", "Target cell",
+                           "Stomatocyte", "Ovalocyte", "Teardrop", "Burr cell", "Schistocyte",
+                           "Uncategorised", "Hypochromia", "Elliptocyte");
     run("Close All");
     setBatchMode(true);
     setOption("BlackBackground", true);
@@ -103,13 +103,13 @@ function inizia(cartellaStep) {
     run("Options...", "iterations=1 count=1 black");
     roiManager("reset");
     run("Clear Results");
-    out = ROOT + cartellaStep + File.separator + "output" + File.separator;
+    out = ROOT + stepFolder + File.separator + "output" + File.separator;
     File.makeDirectory(out);
     return out;
 }
 
-// cartella macro_steps: dall'argomento (run_all.ijm), altrimenti da dove sta la macro
-function cartellaPassaggi() {
+// macro_steps folder: from the argument (run_all.ijm), otherwise from where the macro is
+function stepsFolder() {
     d = getArgument();
     if (d == "" || !File.isDirectory(d)) {
         d = "";
@@ -117,38 +117,38 @@ function cartellaPassaggi() {
         if (mp != "" && mp != "null") d = File.getParent(File.getParent(mp));
     }
     if (d == "" || !File.isDirectory(d + File.separator + "images"))
-        d = getDirectory("Scegli la cartella macro_steps");
+        d = getDirectory("Choose the macro_steps folder");
     if (!endsWith(d, File.separator)) d = d + File.separator;
     return d;
 }
 
-function elencoImmagini() {
+function listImages() {
     l = getFileList(ROOT + "images");
     out = newArray(0);
     for (i = 0; i < l.length; i++) if (endsWith(toLowerCase(l[i]), ".jpg")) out = Array.concat(out, l[i]);
     return out;
 }
 
-function nomeBase(name) { return substring(name, 0, lastIndexOf(name, ".")); }
+function baseName(name) { return substring(name, 0, lastIndexOf(name, ".")); }
 
-// apre l'immagine originale (RGB) e la rinomina
-function apri(name, titolo) {
+// opens the original (RGB) image and renames it
+function openImage(name, title) {
     open(ROOT + "images" + File.separator + name);
-    rename(titolo);
+    rename(title);
     run("Set Scale...", "distance=0 known=0 unit=pixel");
     W = getWidth(); H = getHeight();
-    return titolo;
+    return title;
 }
 
-function fine(nStep, nImg, out) {
+function finish(nStep, nImg, out) {
     run("Close All");
     roiManager("reset");
     setBatchMode(false);
-    print("Step " + nStep + ": " + nImg + " immagini, risultati in " + out);
+    print("Step " + nStep + ": " + nImg + " images, results in " + out);
 }
 
-// ---- 1) canale verde + flat-field (restano aperte: green, bg, flat) ----
-function preelabora(orig) {
+// ---- 1) green channel + flat-field (left open: green, bg, flat) ----
+function preprocess(orig) {
     selectImage(orig);
     run("Split Channels");
     selectImage(orig + " (red)");  close();
@@ -166,12 +166,12 @@ function preelabora(orig) {
     run("8-bit");
 }
 
-// ---- 2) soglia di Otsu + Fill Holes (restano: intens, otsu, mask) ----
-function segmenta() {
+// ---- 2) Otsu threshold + Fill Holes (left open: intens, otsu, mask) ----
+function segment() {
     selectImage("flat");
-    run("Duplicate...", "title=intens");     // copia per le misure di intensita'
+    run("Duplicate...", "title=intens");     // copy for the intensity measurements
     selectImage("flat");
-    setAutoThreshold("Otsu");                 // senza "dark": oggetti scuri su sfondo chiaro
+    setAutoThreshold("Otsu");                 // without "dark": dark objects on a light background
     getThreshold(lower, upper);
     OTSU = upper;
     run("Convert to Mask");
@@ -190,8 +190,8 @@ function segmenta() {
     }
 }
 
-// ---- 3) watershed solo sugli ammassi (restano: clumps_prima, clumps, singles, final) ----
-function ammassi() {
+// ---- 3) watershed on the clumps only (left open: clumps_before, clumps, singles, final) ----
+function splitClumps() {
     roiManager("reset");
     selectImage("mask");
     run("Analyze Particles...", "size=" + d2s(CLUMP_K * AMED, 0) + "-Infinity add");
@@ -202,15 +202,15 @@ function ammassi() {
     imageCalculator("Subtract create", "mask", "clumps");
     rename("singles");
     selectImage("clumps");
-    run("Duplicate...", "title=clumps_prima");
+    run("Duplicate...", "title=clumps_before");
     selectImage("clumps");
     run("Watershed");
     imageCalculator("OR create", "singles", "clumps");
     rename("final");
 }
 
-// ---- 4) oggetti finali, bordo e mappa delle cellule (resta: cellmap) ----
-function oggetti() {
+// ---- 4) final objects, edge and cell map (left open: cellmap) ----
+function findObjects() {
     roiManager("reset");
     run("Clear Results");
     selectImage("final");
@@ -228,8 +228,8 @@ function oggetti() {
     run("Select None");
 }
 
-// ---- 4b) bastoncino: cellule che toccano la maschera (solo immagini FIBER_FIRST..FIBER_LAST) ----
-function bastoncino(base) {
+// ---- 4b) fiber: cells touching the mask (only images FIBER_FIRST..FIBER_LAST) ----
+function checkFiber(base) {
     ON_FIBER = newArray(NALL);
     FIBER_IMG = 0;
     num = parseInt(base);
@@ -250,10 +250,10 @@ function bastoncino(base) {
     selectImage("cellmap");
 }
 
-// ---- 5a) etichette di Chula (chiude cellmap) ----
-function etichette(base) {
+// ---- 5a) Chula labels (closes cellmap) ----
+function matchLabels(base) {
     NPTS = newArray(NALL);
-    CLS  = newArray(NALL); Array.fill(CLS, -1);      // -1 = nessuna etichetta, -2 = unite
+    CLS  = newArray(NALL); Array.fill(CLS, -1);      // -1 = no label, -2 = merged
     CELLSNAP = newArray(NALL);
     LABX = newArray(0); LABY = newArray(0); LABC = newArray(0); LABV = newArray(0); LABS = newArray(0);
     selectImage("cellmap");
@@ -293,15 +293,15 @@ function etichette(base) {
             }
         }
     } else {
-        print("Etichette non trovate: " + labPath);
+        print("Labels not found: " + labPath);
     }
     selectImage("cellmap"); close();
 }
 
-// ---- 5b) motivo di scarto: il primo nell'ordine di MOT ----
-function motivi() {
+// ---- 5b) discard reason: the first one in the order of REASON ----
+function discardReasons() {
     FLAGS = newArray(NALL * 7);
-    CELLMOT = newArray(NALL);
+    CELLREASON = newArray(NALL);
     for (i = 0; i < NALL; i++) {
         if (CLS[i] == -1)      FLAGS[i * 7 + 1] = 1;
         if (CLS[i] == 10)      FLAGS[i * 7 + 2] = 1;
@@ -311,12 +311,12 @@ function motivi() {
         if (CELLSNAP[i] == 1)  FLAGS[i * 7 + 6] = 1;
         m = 0;
         for (k = 6; k >= 1; k--) if (FLAGS[i * 7 + k] == 1) m = k;
-        CELLMOT[i] = m;
+        CELLREASON[i] = m;
     }
 }
 
-// esito di un'etichetta, come in labels.csv
-function esitoEtichetta(j) {
+// outcome of a label, as in labels.csv
+function labelOutcome(j) {
     v = LABV[j];
     if (v == 0) return "not_found";
     if (IS_EDGE[v - 1] == 1) return "edge";
@@ -324,21 +324,21 @@ function esitoEtichetta(j) {
     return "found";
 }
 
-// tutta la pipeline fino al punto richiesto (1 = flat-field ... 6 = motivi)
-function pipeline(orig, base, finoA) {
-    preelabora(orig);
-    if (finoA >= 2) segmenta();
-    if (finoA >= 3) ammassi();
-    if (finoA >= 4) { oggetti(); bastoncino(base); }
-    if (finoA >= 5) etichette(base);
-    if (finoA >= 6) motivi();
+// the whole pipeline up to the requested point (1 = flat-field ... 6 = discard reasons)
+function pipeline(orig, base, upTo) {
+    preprocess(orig);
+    if (upTo >= 2) segment();
+    if (upTo >= 3) splitClumps();
+    if (upTo >= 4) { findObjects(); checkFiber(base); }
+    if (upTo >= 5) matchLabels(base);
+    if (upTo >= 6) discardReasons();
 }
 
-// ---- 5d) descrittori della cellula i, misurati su "intens" (come nella macro principale) ----
-//  restituisce: X, Y, Area, Perimeter, EquivDiam, Feret, MinFeret, Formfactor, Roundness,
+// ---- 5d) descriptors of cell i, measured on "intens" (as in the main macro) ----
+//  returns: X, Y, Area, Perimeter, EquivDiam, Feret, MinFeret, Formfactor, Roundness,
 //  AspectRatio, Convexity, Solidity, Compactness, Mean, StdDev, Skew, Roughness, Uniformity,
 //  Entropy, CenterRatio, FDdev, FDp2..FDp8, FDm1..FDm8
-function descrittori(i) {
+function descriptors(i) {
     selectImage("intens");
     roiManager("select", i);
     area  = getValue("Area");
@@ -380,7 +380,7 @@ function descrittori(i) {
     return Array.concat(d, fd);
 }
 
-// Descrittori di Fourier (copiata dalla macro principale): [FDdev, |a(2)|..|a(M)|, |a(-1)|..|a(-M)|] / |a(1)|
+// Fourier descriptors (copied from the main macro): [FDdev, |a(2)|..|a(M)|, |a(-1)|..|a(-M)|] / |a(1)|
 function fourierDescriptors(xs, ys, M) {
     K = xs.length;
     mag = newArray(2 * M + 1);
@@ -408,31 +408,31 @@ function fourierDescriptors(xs, ys, M) {
     return out;
 }
 
-// ---- strumenti per le immagini di documentazione ----
+// ---- tools for the documentation images ----
 
-// salva una copia della finestra come PNG, senza rinominare l'originale
-function salva(titolo, file) {
-    selectImage(titolo);
+// saves a copy of the window as PNG, without renaming the original
+function saveCopy(title, file) {
+    selectImage(title);
     run("Select None");
-    run("Duplicate...", "title=tmp_salva");
+    run("Duplicate...", "title=tmp_copy");
     saveAs("PNG", file);
     close();
 }
 
-// contorni delle ROI (colore per ROI), senza numeri
-function contorni(target, colori, spessore) {
+// outlines of the ROIs (one colour per ROI), without numbers
+function drawContours(target, colors, lineWidth) {
     selectImage(target);
     for (i = 0; i < NALL; i++) {
         roiManager("select", i);
-        Overlay.addSelection(colori[i], spessore);
+        Overlay.addSelection(colors[i], lineWidth);
     }
     run("Select None");
     Overlay.drawLabels(false);
 }
 
-// disegna in overlay i pixel bianchi di una maschera binaria (contorno o riempimento)
-function sovrapponiMaschera(maschera, target, colore, spessore, riempimento) {
-    selectImage(maschera);
+// draws the white pixels of a binary mask as an overlay (outline or fill)
+function overlayMask(maskTitle, target, color, lineWidth, fillColor) {
+    selectImage(maskTitle);
     setThreshold(128, 255);
     run("Create Selection");
     resetThreshold();
@@ -440,26 +440,26 @@ function sovrapponiMaschera(maschera, target, colore, spessore, riempimento) {
         Roi.copy();
         selectImage(target);
         Roi.paste();
-        if (riempimento != "") Overlay.addSelection("", 0, riempimento);
-        else Overlay.addSelection(colore, spessore);
+        if (fillColor != "") Overlay.addSelection("", 0, fillColor);
+        else Overlay.addSelection(color, lineWidth);
         run("Select None");
     }
-    selectImage(maschera);
+    selectImage(maskTitle);
     run("Select None");
 }
 
-// contorno della maschera del bastoncino, se l'immagine e' tra quelle con il bastoncino
-function contornoBastoncino(target) {
+// outline of the fiber mask, if the image is one of those with the fiber
+function drawFiberOutline(target) {
     if (FIBER_IMG == 1) {
         open(FIBER_PATH);
         rename("fmask_vis");
-        sovrapponiMaschera("fmask_vis", target, "cyan", 1, "");
+        overlayMask("fmask_vis", target, "cyan", 1, "");
         selectImage("fmask_vis"); close();
     }
 }
 
-// cerchi sulle etichette: rosse = non trovate, arancioni = snapped (come nelle immagini qc)
-function cerchiEtichette(target, ancheDirette) {
+// circles on the labels: red = not found, orange = snapped (as in the qc images)
+function drawLabelCircles(target, alsoInside) {
     selectImage(target);
     for (j = 0; j < LABX.length; j++) {
         if (LABV[j] == 0) {
@@ -468,7 +468,7 @@ function cerchiEtichette(target, ancheDirette) {
         } else if (LABS[j] == 1) {
             makeOval(LABX[j] - 6, LABY[j] - 6, 12, 12);
             Overlay.addSelection("orange", 2);
-        } else if (ancheDirette) {
+        } else if (alsoInside) {
             makeOval(LABX[j] - 2, LABY[j] - 2, 5, 5);
             Overlay.addSelection("", 0, "cyan");
         }
@@ -476,8 +476,8 @@ function cerchiEtichette(target, ancheDirette) {
     run("Select None");
 }
 
-// appiattisce l'overlay su una copia RGB e la salva
-function salvaConOverlay(target, file) {
+// flattens the overlay onto an RGB copy and saves it
+function saveWithOverlay(target, file) {
     selectImage(target);
     Overlay.drawLabels(false);
     run("Flatten");
@@ -485,29 +485,29 @@ function salvaConOverlay(target, file) {
     close();
 }
 
-// istogramma (conteggi) di una finestra 8-bit
-function istogramma(titolo) {
-    selectImage(titolo);
+// histogram (counts) of an 8-bit window
+function histogram(title) {
+    selectImage(title);
     run("Select None");
     getHistogram(v, c, 256);
     return c;
 }
 
-function piccoIstogramma(c) {
+function histogramPeak(c) {
     p = 0;
     for (i = 1; i < 256; i++) if (c[i] > c[p]) p = i;
     return p;
 }
 
-// numero di pixel bianchi di una maschera binaria
-function pixelBianchi(titolo) {
-    c = istogramma(titolo);
+// number of white pixels of a binary mask
+function whitePixels(title) {
+    c = histogram(title);
     return c[255];
 }
 
-// numero di oggetti in una maschera binaria, con area nell'intervallo dato (non tocca il ROI Manager)
-function contaOggetti(titolo, amin, amax) {
-    selectImage(titolo);
+// number of objects in a binary mask, with area in the given range (does not touch the ROI Manager)
+function countObjects(title, amin, amax) {
+    selectImage(title);
     run("Select None");
     run("Clear Results");
     run("Analyze Particles...", "size=" + amin + "-" + amax + " display clear");
@@ -516,17 +516,17 @@ function contaOggetti(titolo, amin, amax) {
     return n;
 }
 
-// righe del file info: "chiave = valore   (spiegazione)"
-function infoInizio(nStep, titolo, base) {
-    INFO = "STEP " + nStep + " - " + titolo + "\nImmagine: " + base + ".jpg (" + W + " x " + H + " pixel)\n" +
-           "Ogni riga: chiave = valore   (spiegazione)\n\n";
+// lines of the info file: "key = value   (explanation)"
+function infoStart(nStep, title, base) {
+    INFO = "STEP " + nStep + " - " + title + "\nImage: " + base + ".jpg (" + W + " x " + H + " pixels)\n" +
+           "Each line: key = value   (explanation)\n\n";
 }
-function info(chiave, valore, spiegazione) {
-    s = chiave + " = " + valore;
-    if (spiegazione != "") s = s + "   (" + spiegazione + ")";
+function info(key, value, note) {
+    s = key + " = " + value;
+    if (note != "") s = s + "   (" + note + ")";
     INFO = INFO + s + "\n";
 }
-function infoTesto(t) { INFO = INFO + t + "\n"; }
-function infoSalva(file) { File.saveString(INFO, file); }
+function infoText(t) { INFO = INFO + t + "\n"; }
+function infoSave(file) { File.saveString(INFO, file); }
 
 function pct(a, b) { if (b == 0) return "0%"; return d2s(100 * a / b, 1) + "%"; }

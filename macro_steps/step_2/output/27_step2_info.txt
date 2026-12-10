@@ -1,14 +1,14 @@
-STEP 2 - Segmentazione: soglia di Otsu e Fill Holes
-Immagine: 27.jpg (640 x 480 pixel)
-Ogni riga: chiave = valore   (spiegazione)
+STEP 2 - Segmentation: Otsu threshold and Fill Holes
+Image: 27.jpg (640 x 480 pixels)
+Each line: key = value   (explanation)
 
-soglia_otsu = 181   (livelli 0..soglia = cellula; nella macro e' otsu_threshold)
-pixel_sotto_soglia = 112951 (36.8%)   (pixel classificati come cellula dalla soglia)
-pixel_maschera_otsu = 112951 (36.8%)   (bianchi dopo Convert to Mask)
-pixel_maschera_fill_holes = 149432 (48.6%)   (bianchi dopo Fill Holes)
-pixel_aggiunti_fill_holes = 36481   (pallori centrali riempiti)
-buchi_riempiti = 269   (zone chiuse riempite (di solito il pallore centrale di una cellula))
-oggetti_totali = 211   (oggetti separati nella maschera, di ogni area)
-area_minima_per_mediana_px = 200   (gli oggetti piu' piccoli non contano per la mediana)
-oggetti_per_mediana = 90
-area_mediana_px = 1310   (area tipica di una cellula in questa immagine; nella macro e' median_area_px)
+otsu_threshold = 181   (levels 0..threshold = cell; in the macro it is otsu_threshold)
+pixels_below_threshold = 112951 (36.8%)   (pixels classified as cell by the threshold)
+pixels_otsu_mask = 112951 (36.8%)   (white after Convert to Mask)
+pixels_fill_holes_mask = 149432 (48.6%)   (white after Fill Holes)
+pixels_added_by_fill_holes = 36481   (central pallors filled)
+holes_filled = 269   (closed areas filled (usually the central pallor of a cell))
+total_objects = 211   (separate objects in the mask, of any area)
+min_area_for_median_px = 200   (smaller objects do not count for the median)
+objects_for_median = 90
+median_area_px = 1310   (typical area of a cell in this image; in the macro it is median_area_px)

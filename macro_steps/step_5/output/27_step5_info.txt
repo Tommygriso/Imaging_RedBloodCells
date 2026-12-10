@@ -1,27 +1,27 @@
-STEP 5 - Collegamento con le etichette di Chula
-Immagine: 27.jpg (640 x 480 pixel)
-Ogni riga: chiave = valore   (spiegazione)
+STEP 5 - Matching with the Chula labels
+Image: 27.jpg (640 x 480 pixels)
+Each line: key = value   (explanation)
 
-etichette = 118   (punti nel file 27.txt)
-etichette_dentro_una_cellula = 99   (punto azzurro)
-etichette_snapped = 10   (cerchio arancione: fuori dal contorno, entro 5 px da una cellula)
-etichette_non_trovate = 9   (cerchio rosso: nessuna cellula entro 5 px)
-cellule = 134
-cellule_con_1_etichetta = 97   (contorno verde)
-cellule_senza_etichetta = 31   (contorno giallo: non si possono giudicare)
-cellule_con_piu_etichette = 6   (contorno magenta: cellule unite dalla segmentazione)
+labels = 118   (points in the file 27.txt)
+labels_inside_a_cell = 99   (cyan dot)
+labels_snapped = 10   (orange circle: outside the outline, within 5 px of a cell)
+labels_not_found = 9   (red circle: no cell within 5 px)
+cells = 134
+cells_with_1_label = 97   (green outline)
+cells_unlabeled = 31   (yellow outline: they cannot be judged)
+cells_with_several_labels = 6   (magenta outline: cells merged by the segmentation)
 
-Esito delle etichette (come la colonna outcome di labels.csv):
-found = 92   (in una cellula con una sola etichetta, non sul bordo)
-edge = 7   (in una cellula che tocca il bordo)
-merged = 10   (in una cellula con altre etichette, non sul bordo)
+Outcome of the labels (as the outcome column of labels.csv):
+found = 92   (in a cell with a single label, not on the edge)
+edge = 7   (in a cell touching the edge)
+merged = 10   (in a cell with other labels, not on the edge)
 not_found = 9
 
-Etichette per classe:
-classe_0 = 2   (Normale)
-classe_2 = 2   (Microcita)
-classe_3 = 3   (Sferocita)
-classe_4 = 75   (Bersaglio)
-classe_9 = 16   (Schistocita)
-classe_10 = 1   (Non categorizzata)
-classe_11 = 19   (Ipocromia)
+Labels per class:
+class_0 = 2   (Normal)
+class_2 = 2   (Microcyte)
+class_3 = 3   (Spherocyte)
+class_4 = 75   (Target cell)
+class_9 = 16   (Schistocyte)
+class_10 = 1   (Uncategorised)
+class_11 = 19   (Hypochromia)

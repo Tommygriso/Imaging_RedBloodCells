@@ -1,8 +1,8 @@
-STEP 7 - Descrittori di forma e intensita'
-Immagine: 27.jpg (640 x 480 pixel)
-Ogni riga: chiave = valore   (spiegazione)
+STEP 7 - Shape and intensity descriptors
+Image: 27.jpg (640 x 480 pixels)
+Each line: key = value   (explanation)
 
-Cella 77 - classe 0 (Normale)
+Cell 77 - class 0 (Normal)
   Area = 1013.0000
   Perimeter = 119.5391
   Feret = 39.5601
@@ -24,7 +24,7 @@ Cella 77 - classe 0 (Normale)
   FDp3 = 0.0053
   FDm1 = 0.0379
 
-Cella 14 - classe 3 (Sferocita)
+Cell 14 - class 3 (Spherocyte)
   Area = 539.0000
   Perimeter = 87.1543
   Feret = 30.0832
@@ -46,7 +46,7 @@ Cella 14 - classe 3 (Sferocita)
   FDp3 = 0.0258
   FDm1 = 0.0752
 
-Cella 5 - classe 4 (Bersaglio)
+Cell 5 - class 4 (Target cell)
   Area = 1350.0000
   Perimeter = 137.7817
   Feret = 46.0977
@@ -68,7 +68,7 @@ Cella 5 - classe 4 (Bersaglio)
   FDp3 = 0.0147
   FDm1 = 0.0582
 
-Cella 32 - classe 9 (Schistocita)
+Cell 32 - class 9 (Schistocyte)
   Area = 524.0000
   Perimeter = 109.2965
   Feret = 31.9531
@@ -90,7 +90,7 @@ Cella 32 - classe 9 (Schistocita)
   FDp3 = 0.0309
   FDm1 = 0.0774
 
-Cella 12 - classe 11 (Ipocromia)
+Cell 12 - class 11 (Hypochromia)
   Area = 1268.0000
   Perimeter = 135.7817
   Feret = 44.0114
@@ -112,10 +112,10 @@ Cella 12 - classe 11 (Ipocromia)
   FDp3 = 0.0162
   FDm1 = 0.0358
 
-Formule (A = area, P = perimetro, Dmax / Dmin = diametro di Feret massimo / minimo):
+Formulas (A = area, P = perimeter, Dmax / Dmin = maximum / minimum Feret diameter):
   Formfactor = 4 pi A / P^2;  Roundness = 4 A / (pi Dmax^2);  AspectRatio = Dmax / Dmin;
-  Compactness = sqrt(4 A / pi) / Dmax;  Convexity = P involucro convesso / P;  Solidity = A / A involucro convesso;
-  CenterRatio = intensita' media della regione centrale / intensita' media della cellula;
-  Roughness = 1 - 1 / (1 + varianza / 255^2);  Uniformity = somma p^2;  Entropy = - somma p log2 p (p = istogramma normalizzato);
-  FDp u / FDm u = |a(u)| / |a(1)| e |a(-u)| / |a(1)| (trasformata di Fourier del contorno x + iy);  FDdev = radice della somma dei loro quadrati.
-Tutti i valori di tutte le cellule sono in 27_step7_descriptors.csv.
+  Compactness = sqrt(4 A / pi) / Dmax;  Convexity = convex hull P / P;  Solidity = A / convex hull A;
+  CenterRatio = mean intensity of the central region / mean intensity of the cell;
+  Roughness = 1 - 1 / (1 + variance / 255^2);  Uniformity = sum p^2;  Entropy = - sum p log2 p (p = normalised histogram);
+  FDp u / FDm u = |a(u)| / |a(1)| and |a(-u)| / |a(1)| (Fourier transform of the outline x + iy);  FDdev = square root of the sum of their squares.
+All the values of all the cells are in 27_step7_descriptors.csv.

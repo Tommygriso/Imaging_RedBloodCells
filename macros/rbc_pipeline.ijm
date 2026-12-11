@@ -31,7 +31,7 @@
 //          labels.csv           one row per Chula label, with outcome and reason
 //          summary.csv          one row per image
 //          discard_summary.txt how many cells are discarded and why, in total and per class
-//          qc/N_qc.jpg          contours coloured by reason (see results/README.md)
+//          qc/N_qc.jpg          contours coloured by reason (see README.md)
 // =====================================================================
 
 // ---------- Parameters ----------

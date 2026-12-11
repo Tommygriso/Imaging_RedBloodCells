@@ -1,95 +1,156 @@
-# Versioni del progetto
+# Changelog
 
-Ogni versione dice in breve cosa faceva e perché si è passati alla successiva. Le versioni sono segnate su GitHub con un'etichetta (`v1`, `v2`, …): dalla pagina del repository, menu dei branch → scheda *Tags*, si scarica il progetto com'era in quella versione.
+This file tells how the project evolved: what each version did, what we learned from it and why we moved on.
 
-Come teniamo le versioni:
+**Tags and releases.** Every version has a tag on GitHub (`v1`, `v2`, …). From the repository page, open the branch menu and the *Tags* tab to download the project as it was at that point.
 
-- si lavora sempre nella stessa cartella, correggendo man mano;
-- quando arriva una modifica importante (per esempio una nuova macro) si aggiunge una sezione qui e, dopo averla caricata, si mette su GitHub l'etichetta della nuova versione;
-- i risultati vecchi restano in `results/Old results/` sul computer di chi li ha prodotti (non vanno su GitHub). Le immagini di controllo che servono per il paper si caricano come zip allegato all'etichetta della loro versione, nella pagina *Releases* del repository.
+**How we work.** We have always worked in the same folder, fixing things as we went. When something important changed, such as a new macro, we added a section here and tagged the new version once it was pushed.
 
-## Prima della v1: prove scartate
+**Old results.** These stayed on the computer of whoever produced them, in `macro_results/Old results/` (`results/Old results/` before v3.1), and never went on GitHub. The check images needed for the report are attached as zip files to the release of their version.
 
-- La macro di partenza, usata come riferimento (`macros/macro_segmentation.txt`), non funziona sulle immagini di Chula: soglia nella direzione sbagliata e criteri pensati per altre immagini.
-- Un filtro di circolarità e un'apertura morfologica toglievano rumore, ma tagliavano le code dei dacriociti e gli schistociti piccoli: scartati, perché eliminavano proprio le cellule malate che vogliamo studiare.
-- Una soglia "media − 4σ" catturava gli aloni intorno alle cellule: sostituita da Otsu sull'immagine corretta.
+## Before v1: what didn't work
 
-## v1: prima macro di training (2 dicembre 2026)
+**The reference macro.** We started from the reference segmentation macro (`macros/macro_segmentation.txt`), but it doesn't work on the Chula images: the threshold goes the wrong way and its criteria were made for other pictures.
 
-**Cosa fa.** Lo script `split_dataset.py` divide le 621 immagini etichettate in training (449) e test (172), a blocchi di 5 immagini consecutive, con ogni gruppo tra il 73% e il 76% nel training. La macro `macros/rbc_pipeline.ijm` lavora sul canale verde con correzione flat-field, soglia di Otsu, riempimento dei buchi, watershed solo sugli ammassi e filtro sull'area (da 0,15 a 3 volte la mediana). Poi collega le etichette di Chula alle cellule e calcola i descrittori per le cellule che non toccano il bordo.
+**Circularity filter and opening.** They cleaned up the noise, but they also cut the tails of the teardrop cells and removed the small schistocytes. We dropped them, because these are exactly the abnormal cells we want to study.
 
-**Risultati** (allora in `results/train`; oggi i `.csv` si recuperano dall'etichetta `v1`, e una copia completa con le immagini di controllo `qc` è in `results/Old results/train 1°try`), sulle 16.540 etichette del training:
+**"Mean − 4σ" threshold.** It picked up the halos around the cells, so we replaced it with Otsu on the flat-field corrected image.
 
-| Esito dell'etichetta | Etichette | % |
+**The split.** At first we had planned a 50/50 split between training and test. Since we have only one dataset for both phases, we decided to favour the training set and aim at 75/25 for every class.
+
+## v1: first training macro (2 December 2026)
+
+**The split.** `split_dataset.py` splits the 621 labelled images into training (449) and test (172). It moves blocks of 5 consecutive images, so that a slide doesn't end up on both sides, and every class ends up between 73% and 76% in the training set.
+
+**The macro.** It is the one now in `macros/rbc_pipeline.ijm`. It works on the green channel with flat-field correction, Otsu threshold and hole filling. It applies the watershed only to clumps and keeps objects between 0.15 and 3 times the median area. Then it links the Chula labels to the cells and computes the descriptors of the cells that don't touch the edge.
+
+**What happened to the 16,540 training labels:**
+
+| Label outcome | Labels | % |
 |---|---:|---:|
-| trovata | 15.040 | 90,9 |
-| su una cellula al bordo | 925 | 5,6 |
-| non trovata | 366 | 2,2 |
-| unita a un'altra cellula | 209 | 1,3 |
+| found | 15,040 | 90.9 |
+| on a cell at the edge | 925 | 5.6 |
+| not found | 366 | 2.2 |
+| merged with another cell | 209 | 1.3 |
 
-**Cosa abbiamo capito, e perché si passa alla v2.**
+These results were in `results/train` at the time. Today the `.csv` files can be recovered from the `v1` tag, and a full copy with the `qc` images is in `Old results/train 1°try`.
 
-- **Etichette appena fuori dal contorno.** Alcuni punti di Chula cadono qualche pixel fuori dalla cellula, cliccati sul bordo. È stata aggiunta alla macro una tolleranza di 5 px (colonna `snapped`), ma questa versione non è mai stata fatta girare. In una parte dei casi l'etichetta si aggancia a un frammento: nella v2 le cellule snapped si scartano.
-- **Bastoncino.** Nelle immagini 1–49 c'è uno sporco fisso sull'ottica che si sovrappone alle cellule e ne falsa il contorno: le cellule che lo toccano vanno escluse.
-- **Classe 10.** È la classe "uncategorised" di Chula: soprattutto cellule sovrapposte, piegate o irregolari. Non ha una forma comune, quindi non si possono definire regole per riconoscerla: si esclude dal training.
-- **Cellule sul bordo.** Servono anche i loro descrittori, per mostrare nel paper perché si scartano.
-- **Conteggi per il paper.** Serviva separare le cellule buone da quelle scartate e contare gli scarti per motivo e per gruppo.
+**What we learned:**
+- **Labels just outside the cell.** Some labels fall a few pixels outside the cell, because the haematologist clicked on its edge. We added a 5 px tolerance (the `snapped` column), but this version was never run. Looking at the cases, a snapped label sometimes lands on a fragment, so from v2 onwards snapped cells are discarded in training.
+- **The fiber.** In images 1–49 a piece of dirt on the optics overlaps the cells and spoils their contour. The cells it touches must be excluded.
+- **Class 10.** This is the "uncategorised" class: mostly overlapping, folded or irregular cells. It has no common shape, so it can't be learned, and we leave it out of training.
+- **Cells on the edge.** We also want their descriptors, to show in the report why they are thrown away.
+- **Counting the discards.** For the report we needed to separate good cells from discarded ones, and count the discards by reason and by class.
 
-**Problemi noti, non risolti nella v2.** Alcune cellule bersaglio e ipocromiche molto chiare vengono segmentate come anelli aperti; il watershed a volte divide in due una cellula; due cellule unite con una sola etichetta non si possono riconoscere dalle etichette.
+**Problems we knew about and left for later:**
+- some very pale target and hypochromic cells are segmented as open rings;
+- the watershed sometimes splits a single cell in two;
+- two merged cells with only one label can't be detected from the labels.
 
-## v2: cellule buone e scartate (3 dicembre 2026)
+## v2: good and discarded cells (3 December 2026)
 
-La macro v2 ha girato su tutte le 449 immagini di training (`results/train`, circa mezz'ora). Delle 16.540 etichette di Chula, 14.746 (89,2%) finiscono in una cellula buona; le altre sono in cellule di classe 10 (0,5%), in cellule unite (1,7%), sul bordo (5,8%), sul bastoncino (1,2%), snapped (0,7%) o non trovate (1,0%). Il dettaglio per gruppo è in `results/train/discard_summary.txt`.
+We ran the v2 macro on all 449 training images (about half an hour).
 
-Cosa cambia:
+**The labels.** Of the 16,540 labels, 14,746 (89.2%) end up in a good cell. The others are in:
+- class 10 cells (0.5%);
+- merged cells (1.7%);
+- cells on the edge (5.8%);
+- cells on the fiber (1.2%);
+- snapped cells (0.7%);
+- or they were not found at all (1.0%).
 
-- la macro scrive tre file di cellule (`cells_all.csv`, `cells_good.csv`, `cells_discarded.csv`), con il motivo di ogni scarto;
-- scrive un riepilogo `.txt` degli scarti, in totale e per gruppo;
-- calcola i descrittori anche per le cellule sul bordo;
-- esclude il bastoncino con una maschera fissa (`macros/fiber_mask.png`, ottenuta da `macros/make_fiber_mask.py` come mediana delle immagini 1–49);
-- la spiegazione degli scarti va in `roadmap/exclusion_criteria.md`.
+The breakdown by class is in `macro_results/train/discard_summary.txt`.
 
-## Dopo la v2: due metodi provati (3–4 dicembre 2026)
+**What changed in the macro:**
+- **Cell files.** It writes three of them, `cells_all.csv`, `cells_good.csv` and `cells_discarded.csv`, with the reason for each discard.
+- **Summary.** It writes a summary of the discards, in total and by class.
+- **Edge cells.** It also computes the descriptors of the cells on the edge.
+- **The fiber.** It handles it with a fixed mask, `macros/fiber_mask.png`, made by `macros/make_fiber_mask.py`. The script takes the pixel-by-pixel median of images 1–49, so the cells disappear and only the dirt is left.
 
-Sulle cellule buone del training abbiamo costruito le regole per riconoscere i gruppi in due modi, tenuti per un giorno uno accanto all'altro in `analysis/`:
+We also wrote down the reasons behind each discard. They are now in the README, under "Which cells are excluded".
 
-- **metodo dei range**, proposto dal gruppo: per ogni gruppo alcuni descrittori più l'Area, ciascuno con un intervallo;
-- **regressione logistica**: un punteggio per gruppo, somma pesata di tutti i descrittori, trasformato in una probabilità.
+## After v2: two methods side by side (3–4 December 2026)
 
-È stata scelta la regressione logistica (vedi v3), perché classificava molto meglio. Usa tutti i descrittori insieme, quindi separa anche i gruppi che differiscono per una combinazione di caratteristiche, mentre gli intervalli di pochi descrittori si sovrapponevano tra gruppi simili. Inoltre dà una probabilità, che permette di dichiarare ignota una cellula incerta, e resta spiegabile con una tabella di pesi. Il metodo dei range è stato tolto, e si recupera dall'etichetta `prima-del-lavoro-autonomo`.
+To recognise the classes from the good training cells, we tried two approaches and kept them both in `analysis/` for a day.
+- **The range method**, proposed by the team: for each class, an interval on a few descriptors plus the area.
+- **Logistic regression:** for each class, a score that is a weighted sum of all the descriptors, turned into a probability.
 
-## v3: regressione logistica e risultati sul test (5 dicembre 2026)
+The logistic regression classified much better.
+- **Why ranges fall short.** A set of ranges is a box in descriptor space. If a cell falls just outside one of them it is lost, even when the other descriptors are spot on, and the boxes of similar classes overlapped.
+- **Why the weighted sum does better.** It lets one descriptor make up for another.
+- **Two more advantages.** It gives a probability, so an uncertain cell can be called unknown, and it can still be read as a table of weights.
 
-Parte dal commit con l'etichetta `prima-del-lavoro-autonomo` (uguale al `main` su GitHub del 4/12) ed è stata sviluppata sul ramo `lavoro-autonomo`, un commit per ogni cambiamento. L'8 dicembre 2026 il ramo è stato unito al `main` e pubblicato con l'etichetta `v3`.
+We removed the range method, which can be recovered from the tag `prima-del-lavoro-autonomo` ("before the autonomous work").
 
-- **Metodo scelto: regressione logistica** (`analysis/`, spiegata in `METHOD.md`): 30 descrittori standardizzati, pesi imparati sulle cellule buone del training, soglia per l'ignota 0,4 scelta sul training.
-- **Regole della fase di test fissate prima di applicare il modello** (`roadmap/exclusion_criteria.md`): etichette su cellule al bordo o sul bastoncino escluse, unite e non trovate contate come errori della segmentazione, snapped contate come trovate, classe 10 come controllo, segmentazione della v2 senza la correzione delle cellule pallide. La correzione è stata provata: recupera circa un terzo delle cellule pallide perse, ma migliora i risultati solo di circa mezzo punto.
-- **Test**: la stessa macro del training è stata fatta girare sulle 172 immagini di test (`results/test`) e il modello è stato applicato una volta sola con `analysis/evaluate_test.py`. Medie sui 12 gruppi: efficienza di segmentazione 99,1%, di identificazione 65,1%, totale 64,6%, purezza 65,0% (dettaglio in `analysis/test_results/`, riassunto in `analysis/README.md`).
-- **Grafici dei risultati sul test** (`analysis/plot_test_results.py`, spiegati in `analysis/FIGURES.md`): matrice di migrazione, efficienza e purezza per gruppo, motivi degli errori e descrittori responsabili delle confusioni.
-- **Documenti** rivisti per la versione finale.
-- **Passaggi della macro per il paper** (`macro_steps/`): la macro divisa in 7 step da un membro del gruppo, poi sistemata. Ogni step salva le immagini intermedie e un file con i valori della sua tecnica, su due immagini di esempio (22 e 27) incluse nella cartella, senza chiedere niente. Uno step nuovo mostra come si misurano i descrittori. `verify.py` controlla che gli step diano esattamente i risultati della macro principale.
+## v3: logistic regression and test results (5 December 2026)
 
-Le immagini di controllo della macro, sul training e sul test, sono nello zip `qc_v3_train_test.zip` allegato alla release `v3`.
+**Where it was developed.** v3 starts from the commit tagged `prima-del-lavoro-autonomo` (the same as `main` on GitHub on 4/12). It was developed on the branch `lavoro-autonomo`, one commit per change. On 8 December 2026 the branch was merged into `main` and tagged `v3`.
+
+**The chosen method: logistic regression** (`analysis/`, explained in the README under "Logistic regression"):
+- 30 standardised descriptors;
+- weights learned on the good training cells;
+- an unknown threshold of 0.4, chosen on the training set.
+
+**Test rules, written before touching the test set** (README, "Test-phase rules"):
+- labels on edge or fiber cells are excluded;
+- merged and not-found labels count as segmentation errors;
+- snapped labels count as found;
+- class 10 is a control.
+
+We kept the v2 segmentation without the pale-cell correction. The correction does recover about a third of the lost pale cells, but it improves the results by only about half a point.
+
+**The test.** We ran the same macro on the 172 test images and applied the model once with `analysis/evaluate_test.py`. Averaged over the 12 classes:
+- segmentation efficiency 99.1%;
+- identification efficiency 65.1%;
+- total efficiency 64.6%;
+- purity 65.0%.
+
+The details are in `analysis_results/test/`.
+
+**Figures** (`analysis/plot_test_results.py`, explained in the README under "Reading the figures"): the migration matrix, efficiency and purity by class, the reasons for the errors, and the descriptors behind the main confusions.
+
+**Documentation.** All the documents were revised for the final version.
+
+**Macro steps for the report** (`macro_steps/`):
+- **Origin.** A team member split the macro into 7 steps, and we then tidied them up.
+- **What each step saves.** The intermediate images and a file with the values of its technique, on two example images (22 and 27) included in the folder.
+- **A new step** shows how the descriptors are measured.
+- **The check.** `verify.py` checks that the steps give exactly the same results as the main macro.
+
+**Check images.** The `qc` images of training and test are in `qc_v3_train_test.zip`, attached to the `v3` release.
 
 ## v3.1: English translation and cleanup (December 2026)
 
 The results are the same as in v3: same macro, same model, same numbers.
 
-- Files, folders, outputs (CSV columns and values, reports, figures), code comments and documentation translated into English. The folder `analisi/logistica/` became `analysis/`.
-- The model `analysis/training_results/logistic_model.json` was converted, not retrained: only the key names changed, every number is the one of v3. Retraining on another computer gives slightly different weights and results (up to about one point per group), because the numerical libraries round differently.
-- The content of `roadmap/` moved into the README; the roadmap PDFs were removed (they are still in the `v3` tag).
-- `VERSIONS.md` renamed to `CHANGELOG.md`.
+**Translation.** We translated everything into English: files, folders, outputs (CSV columns and values, reports, figures), code comments and documentation. `analisi/logistica/` became `analysis/`, `Macros/` became `macros/` and `passaggi_macro/` became `macro_steps/`.
 
-## Etichette su GitHub
+**Folders.** We also separated code from results, so that each code folder has its results next to it:
+- `results/` became `macro_results/` (with `train/` and `test/` as before);
+- the model and the test results moved out of the scripts folder, from `analysis/training_results/` and `analysis/test_results/` to `analysis_results/train/` and `analysis_results/test/`.
 
-| Etichetta | Commit | Cosa segna | Immagini di controllo allegate |
+If you keep old results in `results/Old results/`, move them to `macro_results/Old results/`. Git now ignores both, so nothing gets uploaded by mistake.
+
+**The model.** We did not retrain it: in `analysis_results/train/logistic_model.json` only the key names changed, and every number is the one from v3. Retraining on another computer gives slightly different weights and results (up to about 1.5 points in some classes), because the numerical libraries round differently.
+
+**Documentation.** The documents in `roadmap/` and the READMEs of the subfolders are now merged into a single `README.md`, with the long tables in collapsible sections. The roadmap PDFs were removed; they are still in the `v3` tag.
+
+**Renamed.** `VERSIONS.md` is now `CHANGELOG.md`.
+
+## Tags on GitHub
+
+| Tag | Commit | What it marks | Check images attached |
 | --- | --- | --- | --- |
-| `v1` | `804cdaa` | prima macro di training | `qc_v1_train.zip` |
-| `v2` | `3d0495f` | cellule buone e scartate, maschera del bastoncino, risultati del training | `qc_v2_train.zip` |
-| `prima-del-lavoro-autonomo` | `191c2ca` | due metodi di analisi a confronto; punto di partenza della v3 | – |
-| `v3` | l'ultimo commit del `main` all'8 dicembre 2026 | versione finale: regressione logistica, risultati sul test, passaggi della macro | `qc_v3_train_test.zip` (training e test) |
-| `v3.1` | l'ultimo commit del `main` dopo l'unione del ramo `cleanup` | traduzione in inglese, risultati invariati | – |
+| `v1` | `804cdaa` | first training macro | `qc_v1_train.zip` |
+| `v2` | `3d0495f` | good and discarded cells, fiber mask, training results | `qc_v2_train.zip` |
+| `prima-del-lavoro-autonomo` | `191c2ca` | the two analysis methods side by side; starting point of v3 | – |
+| `v3` | last commit of `main` on 8 December 2026 | final version: logistic regression, test results, macro steps | `qc_v3_train_test.zip` (training and test) |
+| `v3.1` | merge commit of the `cleanup` branch into `main` | English translation, same results | – |
 
-Le immagini di controllo della v2 e della v3 sul training sono le stesse, perché la macro non è cambiata; la v3 aggiunge quelle del test.
+The v2 and v3 check images of the training set are the same, because the macro didn't change; v3 adds those of the test set.
 
-Un'etichetta si crea dalla pagina del repository: *Releases* → *Draft a new release* → *Choose a tag*, si scrive il nome, si sceglie come *Target* il commit indicato e si pubblica.
+**Creating a tag from the repository page:**
+1. Open *Releases*.
+2. Choose *Draft a new release* › *Choose a tag* and type the name.
+3. Pick the commit as *Target*.
+4. Publish.

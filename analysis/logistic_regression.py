@@ -1,6 +1,6 @@
 # =====================================================================
 #  CLASS ASSIGNMENT WITH THE LOGISTIC REGRESSION (training)
-#  The method is explained in analysis/METHOD.md.
+#  The method is explained in README.md, section "Logistic regression".
 #
 #  For each class c the model computes a score
 #       s_c = b_c + sum_d  w_cd * z_d
@@ -28,7 +28,7 @@
 #  Usage:    python3 analysis/logistic_regression.py
 #            (options: --input path/cells_good.csv  --out folder)
 #  WARNING: with the default --out this overwrites the model in the repository.
-#  Output in analysis/training_results/:
+#  Output in analysis_results/train/:
 #     logistic_model.json             means, standard deviations, weights and
 #                                     threshold: all that is needed to apply it to the test set
 #     weights_per_class.csv           class x descriptor table of the standardised weights
@@ -155,8 +155,8 @@ def main():
     here = Path(__file__).resolve().parent
     root = here.parent
     ap = argparse.ArgumentParser()
-    ap.add_argument("--input", default=str(root / "results" / "train" / "cells_good.csv"))
-    ap.add_argument("--out", default=str(here / "training_results"))
+    ap.add_argument("--input", default=str(root / "macro_results" / "train" / "cells_good.csv"))
+    ap.add_argument("--out", default=str(root / "analysis_results" / "train"))
     a = ap.parse_args()
     csv_path = Path(a.input)
     if not csv_path.exists():

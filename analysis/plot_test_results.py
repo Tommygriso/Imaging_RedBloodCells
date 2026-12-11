@@ -1,10 +1,10 @@
 # =====================================================================
 #  FIGURES OF THE TEST RESULTS (logistic regression)
 #
-#  Reads the files written by evaluate_test.py (test_results/), the
-#  descriptors of the test cells (results/test/cells_all.csv) and the model
-#  (training_results/logistic_model.json), and draws four figures.
-#  How to read them: analysis/FIGURES.md.
+#  Reads the files written by evaluate_test.py (analysis_results/test/), the
+#  descriptors of the test cells (macro_results/test/cells_all.csv) and the model
+#  (analysis_results/train/logistic_model.json), and draws four figures.
+#  How to read them: README.md, section "Reading the figures".
 #
 #   1_migration_matrix.png        where the cells of each class end up
 #   2_efficiency_purity.png       total efficiency and purity per class
@@ -74,14 +74,14 @@ def descriptor_families(train_good, D, thr=0.9):
 def main():
     here = Path(__file__).resolve().parent
     root = here.parent
-    res = here / "test_results"
+    res = root / "analysis_results" / "test"
     out = res / "figures"
     out.mkdir(parents=True, exist_ok=True)
     R = pd.read_csv(res / "per_label_results.csv")
     perf = pd.read_csv(res / "test_performance.csv")
     mig = pd.read_csv(res / "migration_matrix.csv", index_col=0)
-    model = json.load(open(here / "training_results" / "logistic_model.json"))
-    cells = pd.read_csv(root / "results" / "test" / "cells_all.csv")
+    model = json.load(open(root / "analysis_results" / "train" / "logistic_model.json"))
+    cells = pd.read_csv(root / "macro_results" / "test" / "cells_all.csv")
     cells["Convexity"] = cells["Convexity"].clip(upper=1.0)
 
     valid = R[~R["outcome"].str.startswith("excluded") & R["true_class"].isin(CLASSES)]
@@ -211,7 +211,7 @@ def main():
     W = pd.DataFrame(model["weights"], index=model["classes"], columns=D)
     mu, sd = np.array(model["mean"]), np.array(model["std"])
     cidx = cells.set_index(["image", "cell"])
-    good = pd.read_csv(root / "results" / "train" / "cells_good.csv")
+    good = pd.read_csv(root / "macro_results" / "train" / "cells_good.csv")
     good["Convexity"] = good["Convexity"].clip(upper=1.0)
     family = descriptor_families(good, D)
     fig, axes = plt.subplots(3, 4, figsize=(17, 11))

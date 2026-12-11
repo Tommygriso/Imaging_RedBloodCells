@@ -5,15 +5,15 @@
 #  learning anything from the test set:
 #   1. reads logistic_model.json (means, standard deviations, weights,
 #      intercepts and unknown threshold, all computed on the training set);
-#   2. reads the descriptors of the test cells (results/test/cells_all.csv,
+#   2. reads the descriptors of the test cells (macro_results/test/cells_all.csv,
 #      written by macros/rbc_pipeline.ijm run on the test images);
 #   3. standardises the descriptors with the TRAINING means and standard
 #      deviations, computes the probabilities of the 12 classes and assigns each
 #      cell to the most probable class, or to "unknown" if the highest
 #      probability is below the threshold;
-#   4. only at the end compares with the Chula labels (results/test/labels.csv).
+#   4. only at the end compares with the Chula labels (macro_results/test/labels.csv).
 #
-#  Rules (README, test-phase rules), for each Chula label of classes 0-12:
+#  Rules (README.md, section "Test-phase rules"), for each Chula label of classes 0-12:
 #   - excluded if its cell touches the image edge or the fiber;
 #   - "not found" if it falls in no cell, not even within 5 px;
 #   - "merged" if its cell contains other labels;
@@ -33,7 +33,7 @@
 #  Usage:    python3 analysis/evaluate_test.py
 #            (options: --test folder with cells_all.csv and labels.csv,
 #                      --model path of logistic_model.json, --out folder)
-#  Output in analysis/test_results/:
+#  Output in analysis_results/test/:
 #     per_label_results.csv   one row per Chula label: true class, outcome,
 #                             assigned class and its probability, probability
 #                             of the true class, second most probable class
@@ -87,9 +87,9 @@ def main():
     here = Path(__file__).resolve().parent
     root = here.parent
     ap = argparse.ArgumentParser()
-    ap.add_argument("--test", default=str(root / "results" / "test"))
-    ap.add_argument("--model", default=str(here / "training_results" / "logistic_model.json"))
-    ap.add_argument("--out", default=str(here / "test_results"))
+    ap.add_argument("--test", default=str(root / "macro_results" / "test"))
+    ap.add_argument("--model", default=str(root / "analysis_results" / "train" / "logistic_model.json"))
+    ap.add_argument("--out", default=str(root / "analysis_results" / "test"))
     a = ap.parse_args()
     test, out = Path(a.test), Path(a.out)
     for f in ("cells_all.csv", "labels.csv"):

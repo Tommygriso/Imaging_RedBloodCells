@@ -1,6 +1,6 @@
 TEST RESULTS - logistic regression
 
-Model: analysis/training_results/logistic_model.json (built on the training set, applied unchanged)
+Model: analysis_results/train/logistic_model.json (built on the training set, applied unchanged)
 Unknown threshold: 0.4
 Chula labels of classes 0-12 in the test set: 5566; excluded: edge 277, fiber 0; evaluated: 5289.
 

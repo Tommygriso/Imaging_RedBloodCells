@@ -1,7 +1,7 @@
 """Checks that the steps in macro_steps give the same results as the main macro.
 
 The steps repeat the segmentation of macros/rbc_pipeline.ijm. This script compares their
-outputs with the results of the main macro in results/train (the images in
+outputs with the results of the main macro in macro_results/train (the images in
 macro_steps/images all come from the training set):
   - step 1: peak of the green channel                  <-> summary.csv (bg_peak_green)
   - step 2: Otsu threshold and median area             <-> summary.csv
@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 
 STEPS = Path(__file__).resolve().parent
-RESULTS = STEPS.parent / "results" / "train"
+RESULTS = STEPS.parent / "macro_results" / "train"
 REASONS = ["unlabeled", "class_10", "merged", "edge", "fiber", "snapped"]
 DESCRIPTORS = ["X", "Y", "Area", "Perimeter", "EquivDiam", "Feret", "MinFeret", "Formfactor", "Roundness",
                "AspectRatio", "Convexity", "Solidity", "Compactness", "Mean", "StdDev", "Skew", "Roughness",

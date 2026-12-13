@@ -4,7 +4,7 @@
 #  Reads the files written by evaluate_test.py (analysis_results/test/), the
 #  descriptors of the test cells (macro_results/test/cells_all.csv) and the model
 #  (analysis_results/train/logistic_model.json), and draws four figures.
-#  How to read them: README.md, section "Reading the figures".
+#  A short description of each: README.md, section "Results".
 #
 #   1_migration_matrix.png        where the cells of each class end up
 #   2_efficiency_purity.png       total efficiency and purity per class

@@ -1,6 +1,5 @@
-DISCARD SUMMARY - training macro v2
-Date: 3/12/2026   Images: 449   (with the fiber check: 47)
-Image folder: /Users/tommasogrisanti/Documents/uni/Magistrale/Imaging/laboratory/group project/split/train/Dataset/
+DISCARD SUMMARY
+Images: 449   (with the fiber check: 47)
 
 1) CELLS SEGMENTED BY THE MACRO
 

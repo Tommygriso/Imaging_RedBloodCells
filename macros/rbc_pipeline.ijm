@@ -1,11 +1,11 @@
 // =====================================================================
-//  TRAINING MACRO v2 - Chula-RBC-12
+//  RED BLOOD CELL PIPELINE - Chula-RBC-12 (training and test)
 //  For each image: segments all the cells, links the Chula labels,
 //  computes for each cell the size, shape, Fourier and texture
 //  descriptors (course definitions, Lecture 15) and decides which
 //  cells are used to study the descriptors and which are discarded.
 //
-//  Pipeline (the test macro must use exactly the same segmentation):
+//  Pipeline (the same for training and test):
 //   1. green channel + flat-field correction (f = i*r): background ~ 200
 //   2. Otsu threshold, filling of the central pallor (no opening:
 //      it would erase the tails of the teardrop cells)
@@ -43,7 +43,7 @@ var AMAX_K       = 3.0;   // ... to AMAX_K * median
 var N_HARM       = 8;     // Fourier harmonics: u = -N_HARM..N_HARM
 var CENTER_SCALE = 0.5;   // central region for CenterRatio: selection scaled by this factor
 var SNAP_R       = 5;     // tolerance (px): a label outside every object is assigned
-                          // to the nearest object within this distance (the cell is then discarded)
+                          // to the nearest object within this distance (flag "snapped")
 var FIBER_FIRST  = 1;     // images with the fiber: from FIBER_FIRST ...
 var FIBER_LAST   = 49;    // ... to FIBER_LAST (number in the file name)
 var SAVE_QC      = true;  // save the control images
@@ -130,7 +130,7 @@ for (f = 0; f < list.length; f++) {
     showProgress(f + 1, list.length);
 }
 File.saveString(summaryText, outDir + "summary.csv");
-File.saveString(makeReport(nDone, inDir), outDir + "discard_summary.txt");
+File.saveString(makeReport(nDone), outDir + "discard_summary.txt");
 setBatchMode(false);
 print("Done: " + nDone + " images in " + d2s((getTime() - t0) / 60000, 1) + " minutes. Results in " + outDir);
 
@@ -458,13 +458,10 @@ function appendRows(txt, path) {
 // ---------------------------------------------------------------------
 //  Discard summary (discard_summary.txt)
 // ---------------------------------------------------------------------
-function makeReport(nImg, inDir) {
-    getDateAndTime(yy, mo, dw, dd, hh, mi, ss, ms);
+function makeReport(nImg) {
     nl = "\n";
-    r = "DISCARD SUMMARY - training macro v2" + nl;
-    r = r + "Date: " + dd + "/" + (mo + 1) + "/" + yy + "   Images: " + nImg +
-            "   (with the fiber check: " + nImgFiber + ")" + nl;
-    r = r + "Image folder: " + inDir + nl + nl;
+    r = "DISCARD SUMMARY" + nl;
+    r = r + "Images: " + nImg + "   (with the fiber check: " + nImgFiber + ")" + nl + nl;
 
     // ---- 1) segmented cells ----
     tot = 0; for (k = 0; k <= 6; k++) tot += segFirst[k];

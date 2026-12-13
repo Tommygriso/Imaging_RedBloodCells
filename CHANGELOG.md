@@ -107,7 +107,7 @@ We kept the v2 segmentation without the pale-cell correction. The correction doe
 
 The details are in `analysis_results/test/`.
 
-**Figures** (`analysis/plot_test_results.py`, explained in the README under "Reading the figures"): the migration matrix, efficiency and purity by class, the reasons for the errors, and the descriptors behind the main confusions.
+**Figures** (`analysis/plot_test_results.py`): the migration matrix, efficiency and purity by class, the reasons for the errors, and the descriptors behind the main confusions.
 
 **Documentation.** All the documents were revised for the final version.
 
@@ -134,6 +134,8 @@ If you keep old results in `results/Old results/`, move them to `macro_results/O
 **The model.** We did not retrain it: in `analysis_results/train/logistic_model.json` only the key names changed, and every number is the one from v3. Retraining on another computer gives slightly different weights and results (up to about 1.5 points in some classes), because the numerical libraries round differently.
 
 **Documentation.** The documents in `roadmap/` and the READMEs of the subfolders are now merged into a single `README.md`, with the long tables in collapsible sections. The roadmap PDFs were removed; they are still in the `v3` tag.
+
+**Macro.** The header of `discard_summary.txt` no longer has the date and the image folder (which was a path on the computer of whoever ran the macro), and the title no longer says "training macro v2". We also fixed three comments left over from v2, when the macro ran only on the training set. The segmentation, the descriptors and every number are unchanged; in the two `discard_summary.txt` files already in the repository we removed the same header lines by hand.
 
 **Renamed.** `VERSIONS.md` is now `CHANGELOG.md`.
 

@@ -49,7 +49,7 @@ These results were in `results/train` at the time. Today the `.csv` files can be
 
 ## v2: good and discarded cells (3 December 2026)
 
-We ran the v2 macro on all 449 training images (about half an hour).
+We ran the v2 macro on all 449 training images.
 
 **The labels.** Of the 16,540 labels, 14,746 (89.2%) end up in a good cell. The others are in:
 - class 10 cells (0.5%);
@@ -72,7 +72,7 @@ We also wrote down the reasons behind each discard. They are now in the README, 
 ## After v2: two methods side by side (3–4 December 2026)
 
 To recognise the classes from the good training cells, we tried two approaches and kept them both in `analysis/` for a day.
-- **The range method**, proposed by the team: for each class, an interval on a few descriptors plus the area.
+- **The range method**: for each class, an interval on a few descriptors plus the area.
 - **Logistic regression:** for each class, a score that is a weighted sum of all the descriptors, turned into a probability.
 
 The logistic regression classified much better.
@@ -112,7 +112,6 @@ The details are in `analysis_results/test/`.
 **Documentation.** All the documents were revised for the final version.
 
 **Macro steps for the report** (`macro_steps/`):
-- **Origin.** A team member split the macro into 7 steps, and we then tidied them up.
 - **What each step saves.** The intermediate images and a file with the values of its technique, on two example images (22 and 27) included in the folder.
 - **A new step** shows how the descriptors are measured.
 - **The check.** `verify.py` checks that the steps give exactly the same results as the main macro.
@@ -135,10 +134,6 @@ If you keep old results in `results/Old results/`, move them to `macro_results/O
 
 **Documentation.** The documents in `roadmap/` and the READMEs of the subfolders are now merged into a single `README.md`, with the long tables in collapsible sections. The roadmap PDFs were removed; they are still in the `v3` tag.
 
-**Macro.** The header of `discard_summary.txt` no longer has the date and the image folder (which was a path on the computer of whoever ran the macro), and the title no longer says "training macro v2". We also fixed three comments left over from v2, when the macro ran only on the training set. The segmentation, the descriptors and every number are unchanged; in the two `discard_summary.txt` files already in the repository we removed the same header lines by hand.
-
-**Renamed.** `VERSIONS.md` is now `CHANGELOG.md`.
-
 ## Tags on GitHub
 
 | Tag | Commit | What it marks | Check images attached |
@@ -150,9 +145,3 @@ If you keep old results in `results/Old results/`, move them to `macro_results/O
 | `v3.1` | merge commit of the `cleanup` branch into `main` | English translation, same results | – |
 
 The v2 and v3 check images of the training set are the same, because the macro didn't change; v3 adds those of the test set.
-
-**Creating a tag from the repository page:**
-1. Open *Releases*.
-2. Choose *Draft a new release* › *Choose a tag* and type the name.
-3. Pick the commit as *Target*.
-4. Publish.

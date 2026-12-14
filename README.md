@@ -32,7 +32,7 @@ The segmentation finds 99% of the labelled cells, so almost all the errors come 
 - Elliptocyte and Ovalocyte: 31% of the elliptocytes end up as ovalocytes. Elongation changes gradually from one class to the other, so there is no clean cut.
 - Target cell, Stomatocyte and Hypochromia, which differ mostly in their central pallor.
 
-**Probabilities.** Correct answers come with a mean probability of 0.69, wrong ones with 0.58. When the model is wrong, the true class is its second choice 66% of the time.
+**Probabilities.** When the model is right, the class it picks has on average a probability of 0.69; when it is wrong, 0.58. So it is less sure of itself when it makes a mistake, and in those cases the true class is its second choice 66% of the time.
 
 **Class 10.** Uncategorised cells are only a control. Of the 33 that were found, 9 (27%) came out unknown.
 
@@ -40,7 +40,7 @@ The segmentation finds 99% of the labelled cells, so almost all the errors come 
 
 Before the test we had estimated, on training slides the model had not seen, an identification efficiency of 71% and a purity of 66%. That was close, if a bit optimistic on efficiency.
 
-**Which descriptors count.** For each class, the four descriptors with the strongest weight in the model (from `analysis_results/train/top_descriptors_per_class.txt`; all the weights are in `weights_per_class.csv`). A number is how much the score of the class goes up when the descriptor goes up by one standard deviation (see [Logistic regression](#logistic-regression)).
+**Which descriptors count.** The table below lists, for each class, the four descriptors with the strongest weight in the model. It comes from `analysis_results/train/top_descriptors_per_class.txt`, and all the weights are in `weights_per_class.csv`. A weight is how much the score of the class goes up when the descriptor goes up by one standard deviation (see [Logistic regression](#logistic-regression)).
 
 | Class | 1st | 2nd | 3rd | 4th |
 | --- | --- | --- | --- | --- |
@@ -59,7 +59,7 @@ Before the test we had estimated, on training slides the model had not seen, an 
 
 Most of it makes biological sense: Area separates macrocytes from microcytes, CenterRatio (how bright the centre is compared with the whole cell) tells apart cells with and without a central pallor, and Formfactor and Solidity catch the jagged contour of burr cells.
 
-**Details and figures.** The detailed numbers are in `analysis_results/test/test_summary.txt`. The four figures in `analysis_results/test/figures/` cover the 12 classes of the test set; excluded labels and class 10 are left out.
+**Details and figures.** The detailed numbers are in `analysis_results/test/test_summary.txt`. The four figures in `analysis_results/test/figures/` cover the 12 classes of the test set (excluded labels and class 10 are left out).
 1. `1_migration_matrix.png`: where the labels of each class end up. Rows are the true class, columns the assigned class plus unknown, not found and merged. The colour is the fraction of the row, so small classes read as well as Normal.
 2. `2_efficiency_purity.png`: total efficiency and purity of each class, with the averages as vertical lines.
 3. `3_error_breakdown.png`: for each class, how the errors split between the two most common wrong classes, the other classes, unknown and segmentation errors.
@@ -67,19 +67,19 @@ Most of it makes biological sense: Area separates macrocytes from microcytes, Ce
 
 ## Reproducing the project
 
-If you only want the results, you don't need to run anything: everything is already in the repository. To redo the whole thing, follow these steps in order:
+If you only want the results, you don't need to run anything: everything is already in the repository. To redo the whole thing, follow these steps in order (the commands are for Mac and Linux, on Windows type `py` instead of `python3`):
 
 1. **Get the data.** Download the project and the Chula dataset ([Installation](#installation)).
 2. **Split the images.** Run `python3 split_dataset.py`. `split/report.txt` should show 449 training and 172 test images, with every class between 73% and 76% in the training set.
 3. **Run the macro on the training set.** Use `macros/rbc_pipeline.ijm` in Fiji with the folders of `split/train`, saving into `macro_results/train` ([how](#running-the-macro)).
 4. **Run the macro on the test set.** Same thing with `split/test`, saving into `macro_results/test`.
-5. **Build the model.** Run `python3 analysis/logistic_regression.py` (about a minute).
+5. **Build the model.** Run `python3 analysis/logistic_regression.py`.
 6. **Apply it to the test set.** Run `python3 analysis/evaluate_test.py`, then read `analysis_results/test/test_summary.txt`.
 7. **Draw the figures.** Run `python3 analysis/plot_test_results.py`.
 
 Steps 3 and 4 can be skipped, since their output is already in `macro_results/`: running the macro again only makes sense to get the check images or after changing it (and then steps 5–7 must be redone too).
 
-Steps 5–7 always give the same numbers on the same computer. On a different one the model can move a little (up to about 1.5 points in some classes), because the numerical libraries round differently. On Windows, type `py` instead of `python3`.
+Steps 5–7 always give the same numbers on the same computer. On a different one the model can move a little (up to about 1.5 points in some classes), because the numerical libraries round differently.
 
 ## Repository layout
 
@@ -129,7 +129,7 @@ Not in the repository, because they are too heavy or can be regenerated:
 
 You need Python 3.
 - **`split_dataset.py`** uses no external library.
-- **The scripts in `analysis/`** need `pandas` and `numpy` (`pip install pandas numpy`), plus `matplotlib` for the figures.
+- **The scripts in `analysis/`** need `pandas` and `numpy`, plus `matplotlib` for the figures.
 - **Remaking the fiber mask**, which you don't need to do, also requires `scipy` and `Pillow`.
 
 To run the macro you also need an up-to-date ImageJ or Fiji (Help › Update ImageJ).
@@ -152,7 +152,7 @@ Original Dataset/Chula-RBC-12-Dataset-main/
 └── Label/      one .txt file per image
 ```
 
-Keep the name `Original Dataset`: `.gitignore` excludes it, so the images don't end up on GitHub. The script finds the dataset by itself; if you keep it somewhere else, pass its path with `--dataset`.
+Keep the name `Original Dataset`: `.gitignore` excludes it, so the images don't end up on GitHub. The script finds the dataset by itself, but if you keep it somewhere else, pass its path with `--dataset`.
 
 ### 3. Split the images into training and test
 
@@ -183,7 +183,7 @@ The `macros/` folder also contains:
 
 ### Running the macro
 
-**1. Start it.** In Fiji choose **Plugins › Macros › Run…** and select `macros/rbc_pipeline.ijm`. Started this way, it finds `fiber_mask.png` by itself; from the editor it may ask you where the mask is.
+**1. Start it.** In Fiji choose **Plugins › Macros › Run…** and select `macros/rbc_pipeline.ijm`. Started this way, it finds `fiber_mask.png` by itself (from the editor it may ask you where the mask is).
 
 **2. Choose the three folders it asks for.** Move the old results somewhere else first (for example to `macro_results/Old results/`).
 
@@ -197,7 +197,7 @@ The `macros/` folder also contains:
 
 ### What it does, for each image
 
-**1. Green channel and flat-field correction.** Red blood cells look red because they absorb green light almost completely. So in the green channel they are much darker than the background, and that is the channel we keep.
+**1. Green channel and flat-field correction.** Red blood cells look red because they let red light through and absorb green light. So in the green channel they are much darker than the background, and that is the channel we keep.
 
 The microscope lamp does not light the slide evenly: the image gets darker towards the borders (vignetting). What the camera measures is roughly I(x, y) = i(x, y) · r(x, y), where i is the illumination and r the transparency of the sample (about 1 on empty glass, lower where a cell absorbs).
 
@@ -238,7 +238,7 @@ Overall the labels agree well with our cells: they fall on average about a quart
 <details>
 <summary>The 36 descriptors and how they are computed</summary>
 
-These are the definitions from the course (Lecture 15). Intensities are measured on the corrected green channel, inside the contour of the cell.
+These are the definitions from the course. Intensities are measured on the corrected green channel, inside the contour of the cell.
 
 | Family | Descriptor | Definition |
 | --- | --- | --- |
@@ -339,7 +339,7 @@ In training we want clean examples. In the test we want to measure the whole pip
 
 We wrote these rules before applying the model to the test set, and didn't change them after seeing the results.
 
-**1. Snapped labels count as found.** A snapped label lies 1–5 px outside a contour, almost always because the click landed on the edge of the cell, and the segmentation did find an object there. So the object is classified like any other; if it is a fragment, the mistake shows up as an identification error.
+**1. Snapped labels count as found.** A snapped label lies 1–5 px outside a contour, almost always because the click landed on the edge of the cell, and the segmentation did find an object there, so the object is classified like any other. If it is a fragment, the mistake shows up as an identification error.
 
 **2. Class 10 is a control.** Uncategorised cells have no right answer, so they stay out of the efficiencies of the 12 classes. We count how many come out unknown: the more, the better the model recognises things that look like nothing it knows. If they are assigned to a class, they count against that class's purity. Since the model only knows 12 classes and tends to pick the closest one, it's normal for many of them to be assigned anyway.
 
@@ -360,7 +360,7 @@ Cells found without any label can't be judged and are left out.
 
 ## Logistic regression
 
-The model is built by `analysis/logistic_regression.py` from `macro_results/train/cells_good.csv`, and written to `analysis_results/train/` (see [Reproducing the project](#reproducing-the-project) for the order of the scripts).
+The model is built by `analysis/logistic_regression.py` from `macro_results/train/cells_good.csv`, and written to `analysis_results/train/`.
 
 **The idea.** Picture each cell as a point in a 30-dimensional space, one axis per descriptor. For each class the model defines a score, a weighted sum of the descriptors:
 
@@ -377,7 +377,7 @@ With only two descriptors it is easy to see. The score of a class is a tilted pl
 2. **Scores to probabilities.** The softmax turns the 12 scores into probabilities: p_c = exp(score_c) / Σ_k exp(score_k). It keeps the order and makes the probabilities add up to 1. It also gives the scores a meaning: if one class beats another by 1 point, it is e ≈ 2.7 times more likely; by 3 points, about 20 times.
 3. **Assignment.** The cell goes to the most probable class. If even that probability is below the threshold, the model refuses to guess and the cell is **unknown**. These cells sit close to the boundaries, where several classes are almost tied.
 
-**Learning the weights.** We start with all weights at zero: every plane is flat and every class has probability 1/12. Then, 3000 times, the script classifies all the training cells, measures how far the probabilities are from the haematologist's answers (the cross-entropy, the average of −log(probability given to the right class)), and nudges the weights in the direction that reduces the error, using the Adam method. Two details matter:
+**Learning the weights.** We start with all weights at zero: every plane is flat and every class has probability 1/12. Then, 3000 times (far more than needed: the error stops changing after about 300), the script classifies all the training cells, measures how far the probabilities are from the haematologist's answers (the cross-entropy, the average of −log(probability given to the right class)), and nudges the weights in the direction that reduces the error, using the Adam method. Two details matter:
 - **every class weighs the same**, otherwise the model would learn to call almost everything normal, since normal cells are far more numerous;
 - **a small L2 penalty** on the weights keeps them from blowing up and makes the model more stable.
 
@@ -385,7 +385,7 @@ With only two descriptors it is easy to see. The score of a class is a tilted pl
 
 **Reading the weights.** A weight says how much the score of a class rises when the descriptor rises by one standard deviation. A positive weight means high values push towards the class (Area for macrocytes), a negative one pushes away from it (Area for microcytes), near zero means the descriptor hardly matters. Some correlated descriptors are left (StdDev and Roughness, Roundness and Compactness): the weight gets split between them, sometimes with opposite signs, so they should be read together.
 
-**Checking before the test.** `training_performance.txt` gives two estimates: on the training cells themselves (optimistic, since the model is judged on what it learned from), and on unseen slides, by splitting the training images into 5 parts (in blocks of 5 consecutive images), redoing everything on 4 parts and testing on the fifth, in turn. These numbers are only an indication; the real results are those on the test set.
+**Checking before the test.** `training_performance.txt` gives two estimates: on the training cells themselves (optimistic, since the model is judged on what it learned from), and on unseen slides, by splitting the training images into 5 parts (in blocks of 5 consecutive images), redoing everything on 4 parts and testing on the fifth, in turn. These numbers are only an indication, the real results are those on the test set.
 
 **Strengths and limits.** The model uses all the descriptors together, stays readable as a table of weights, and can say "I don't know". On the other hand the rule is a weighted sum rather than something like "Area between a and b", correlated descriptors are hard to read one at a time, and the boundaries are straight, so a more flexible method could probably do a little better.
 
@@ -542,9 +542,9 @@ The `qc/` images show the original picture with the contours found and the numbe
 
 ## Macro steps
 
-`macro_steps/` shows the main macro one step at a time, on two example images, for the figures and numbers of the report. The idea and the first version came from a team member; this is the cleaned-up and checked version.
+`macro_steps/` shows the main macro one step at a time, on two example images, for the figures and numbers of the report.
 
-To run it, choose **Plugins › Macros › Run…** → `macro_steps/run_all.ijm` in Fiji: it runs all 7 steps in a few seconds without asking anything (a single `step_N/step_N.ijm` works too). Each step writes its images and a text file of values to `step_N/output/`, already in the repository. The folder must stay next to `macros/`, because the steps read `macros/fiber_mask.png`.
+To run it, choose **Plugins › Macros › Run…** → `macro_steps/run_all.ijm` in Fiji: it runs all 7 steps in a few seconds without asking anything (a single `step_N/step_N.ijm` works too). Each step writes its images and a text file of values to `step_N/output/`, already in the repository. `macro_steps/` and `macros/` must stay in the same folder, because the steps read `macros/fiber_mask.png`.
 
 The two images in `images/` come from the training set, with their labels. **Image 22** is tidy and shows almost every case: different cell types, central pallors, clumps, cells on the edge, the fiber and a class 10 cell. **Image 27** is more crowded and adds merged cells, snapped labels and labels that were not found. To try another image, copy its `.jpg` and `.txt` into `images/`.
 
@@ -569,7 +569,7 @@ The "stretched" background in step 1 looks like it has steps because the estimat
 
 </details>
 
-**Staying in line with the main macro.** Each step ends with a block of SHARED FUNCTIONS, the same in all seven, copied from `macros/rbc_pipeline.ijm` with the same parameters, settings and order; the steps only add the saving and counting. `python3 macro_steps/verify.py` compares the step outputs with `macro_results/train/` (background peak, threshold, median area, cell counts, every label and every cell with all 36 descriptors), and right now everything matches for both images. If you change the main macro, update the shared block in all seven steps, run the steps and the macro again, and run `verify.py`.
+**Staying in line with the main macro.** Each step ends with a block of SHARED FUNCTIONS, the same in all seven, copied from `macros/rbc_pipeline.ijm` with the same parameters, settings and order, the steps only add the saving and counting. `python3 macro_steps/verify.py` compares the step outputs with `macro_results/train/` (background peak, threshold, median area, cell counts, every label and every cell with all 36 descriptors), and right now everything matches for both images. If you change the main macro, update the shared block in all seven steps, run the steps and the macro again, and run `verify.py`.
 
 ## Choice of the descriptors
 

@@ -1,0 +1,22 @@
+STEP 1 - Preprocessing: green channel and flat-field correction
+Image: 27.jpg (640 x 480 pixels)
+Each line: key = value   (explanation)
+
+rolling_ball_radius_px = 50   (radius of the ball that estimates the background)
+green_peak = 142   (most frequent level of the green channel = background; in the macro it is bg_peak_green)
+green_min = 62
+green_max = 163
+green_mean = 131.35
+background_min = 117   (estimated background: darkest area)
+background_max = 153   (estimated background: lightest area)
+background_mean = 142.22
+background_percentile_2 = 136
+background_percentile_98 = 146
+background_variation = 7.0%   ((98th - 2nd percentile) / mean: how uneven the illumination is, without the extreme pixels (e.g. the fiber))
+flat_formula = green / background x 200   (then converted to 8 bits on 0-255)
+flat_peak = 197   (after the correction the background is around 200 everywhere in the image)
+flat_min = 87
+flat_max = 219
+flat_mean = 184.70
+
+The macro also keeps a copy of the corrected image (intens) for the intensity measurements of the descriptors: it is identical to step1c.

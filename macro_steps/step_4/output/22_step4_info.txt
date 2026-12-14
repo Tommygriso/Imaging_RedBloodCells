@@ -1,0 +1,14 @@
+STEP 4 - Final objects: area filter, edge, fiber
+Image: 22.jpg (640 x 480 pixels)
+Each line: key = value   (explanation)
+
+median_area_px = 1211   (from step 2)
+min_area_px = 182   (0.15 x median: below it is a fragment or debris)
+max_area_px = 3633   (3 x median: above it is a clump still merged or the fiber)
+objects_kept = 110   (these are the cells of the macro: in the macro it is n_cells)
+discarded_too_small = 32   (in red in the image)
+discarded_too_large = 0   (in red in the image)
+cells_on_edge = 26   (in the macro it is n_cells_edge)
+fiber_image = 1   (1 = image between 1 and 49, mask applied)
+cells_on_fiber = 9   (in the macro it is n_cells_fiber)
+cells_on_edge_and_fiber = 1   (blue in the image: the edge wins)

@@ -1,0 +1,22 @@
+STEP 6 - Discard reason of each cell
+Image: 22.jpg (640 x 480 pixels)
+Each line: key = value   (explanation)
+
+cells = 110
+good = 74 (67.3%)   (green outline: they enter the training set)
+
+Discarded, by first reason (priority order):
+unlabeled = 12   (yellow outline)
+class_10 = 1   (white outline)
+merged = 0   (magenta outline)
+edge = 17   (blue outline)
+fiber = 6   (cyan outline)
+snapped = 0   (orange outline)
+
+Cells with each problem, alone or together with others:
+unlabeled = 12
+class_10 = 1
+merged = 0
+edge = 26
+fiber = 9
+snapped = 1

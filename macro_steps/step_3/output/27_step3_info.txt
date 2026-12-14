@@ -1,0 +1,11 @@
+STEP 3 - Separating touching cells (watershed on the clumps)
+Image: 27.jpg (640 x 480 pixels)
+Each line: key = value   (explanation)
+
+median_area_px = 1310   (from step 2)
+clump_threshold_px = 1965   (1.5 x median area: above this area an object is a clump)
+single_objects = 191   (objects below the threshold, left as they are)
+clumps = 20   (objects above the threshold, passed to the watershed)
+pieces_after_watershed = 105   (objects the clumps were split into)
+cut_pixels = 1226   (1-pixel lines drawn by the watershed)
+final_mask_objects = 296   (singles + pieces, before the area filter of step 4)

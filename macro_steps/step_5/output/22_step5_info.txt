@@ -1,0 +1,28 @@
+STEP 5 - Matching with the Chula labels
+Image: 22.jpg (640 x 480 pixels)
+Each line: key = value   (explanation)
+
+labels = 98   (points in the file 22.txt)
+labels_inside_a_cell = 97   (cyan dot)
+labels_snapped = 1   (orange circle: outside the outline, within 5 px of a cell)
+labels_not_found = 0   (red circle: no cell within 5 px)
+cells = 110
+cells_with_1_label = 98   (green outline)
+cells_unlabeled = 12   (yellow outline: they cannot be judged)
+cells_with_several_labels = 0   (magenta outline: cells merged by the segmentation)
+
+Outcome of the labels (as the outcome column of labels.csv):
+found = 81   (in a cell with a single label, not on the edge)
+edge = 17   (in a cell touching the edge)
+merged = 0   (in a cell with other labels, not on the edge)
+not_found = 0
+
+Labels per class:
+class_0 = 84   (Normal)
+class_1 = 1   (Macrocyte)
+class_2 = 2   (Microcyte)
+class_3 = 1   (Spherocyte)
+class_5 = 6   (Stomatocyte)
+class_6 = 2   (Ovalocyte)
+class_10 = 1   (Uncategorised)
+class_11 = 1   (Hypochromia)

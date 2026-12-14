@@ -1,34 +1,34 @@
 #!/usr/bin/env python3
 """
-Divide il dataset Chula-RBC-12 in training (~75%) e test (~25%),
-cercando di avere circa il 75% delle cellule di OGNI classe nel training.
+Splits the Chula-RBC-12 dataset into training (~75%) and test (~25%),
+aiming at about 75% of the cells of EVERY class in the training set.
 
-Regole:
-- si usano solo le immagini che hanno un file di etichette non vuoto;
-- la divisione e' per immagine (tutte le cellule di un'immagine vanno nella stessa cartella);
-- le immagini vengono spostate a blocchi di BLOCK immagini consecutive (default 5),
-  perche' immagini vicine vengono quasi sempre dallo stesso vetrino.
+Rules:
+- only the images with a non-empty label file are used;
+- the split is per image (all the cells of an image go to the same folder);
+- the images are moved in blocks of BLOCK consecutive images (default 5),
+  because nearby images almost always come from the same slide.
 
-Le immagini originali NON vengono toccate: lo script le COPIA in
-(<out> e' la cartella split/ accanto a questo file, se non si usa --out):
+The original images are NOT touched: the script COPIES them into
+(<out> is the split/ folder next to this file, unless --out is given):
     <out>/train/Dataset   <out>/train/Label
     <out>/test/Dataset    <out>/test/Label
-Scrive anche:
-    <out>/split.csv    una riga per immagine: blocco, insieme, cellule per classe
-    <out>/report.txt   cellule per classe nel training e nel test
+It also writes:
+    <out>/split.csv    one row per image: block, set, cells per class
+    <out>/report.txt   cells per class in the training and test sets
 
-Uso (da terminale, nella cartella dove si trova questo file):
+Usage (from a terminal, in the folder of this file):
     python3 split_dataset.py
-Opzioni principali:
-    --dataset  cartella che contiene Dataset/ e Label/ (default: la cerca da solo
-               nelle sottocartelle, es. ./Original Dataset/Chula-RBC-12-Dataset-main)
-    --out      cartella di uscita                      (default: ./split)
-    --train    frazione di training                    (default: 0.75)
-    --block    immagini consecutive per blocco         (default: 5)
-    --seed     seme casuale, per avere sempre la stessa divisione (default: 42)
-    --dry-run  calcola e stampa la divisione senza copiare i file
+Main options:
+    --dataset  folder containing Dataset/ and Label/ (default: searched automatically
+               in the subfolders, e.g. ./Original Dataset/Chula-RBC-12-Dataset-main)
+    --out      output folder                           (default: ./split)
+    --train    training fraction                       (default: 0.75)
+    --block    consecutive images per block            (default: 5)
+    --seed     random seed, to always get the same split (default: 42)
+    --dry-run  computes and prints the split without copying the files
 
-Serve solo Python 3, nessuna libreria esterna.
+Only Python 3 is needed, no external libraries.
 """
 import argparse
 import csv
@@ -46,7 +46,7 @@ IMG_EXT = (".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff")
 
 
 def read_labels(path):
-    """Conta le cellule per classe in un file di etichette (righe 'x y classe')."""
+    """Counts the cells per class in a label file (lines 'x y class')."""
     counts = {}
     with open(path) as f:
         for line in f:
@@ -65,7 +65,7 @@ def load_images(dataset_dir):
     img_dir = os.path.join(dataset_dir, "Dataset")
     lab_dir = os.path.join(dataset_dir, "Label")
     if not os.path.isdir(img_dir) or not os.path.isdir(lab_dir):
-        sys.exit(f"Non trovo le cartelle Dataset/ e Label/ dentro: {dataset_dir}")
+        sys.exit(f"Dataset/ and Label/ folders not found in: {dataset_dir}")
     images = []
     skipped = 0
     for name in os.listdir(img_dir):
@@ -102,13 +102,13 @@ def make_blocks(images, block):
 
 
 def split_blocks(blocks, classes, total, frac, seed, restarts=200):
-    """Ricerca locale: parte da divisioni casuali e sposta un blocco alla volta
-    finche' la frazione di training di ogni classe non si avvicina piu' a `frac`."""
+    """Local search: starts from random splits and moves one block at a time
+    until the training fraction of every class gets no closer to `frac`."""
     rng = random.Random(seed)
     n = len(blocks)
 
     def cost(train_counts):
-        # ogni classe pesa allo stesso modo, cosi' anche le classi rare contano
+        # every class has the same weight, so the rare classes count too
         return sum((train_counts[c] / total[c] - frac) ** 2 for c in classes)
 
     best_cost, best_assign = None, None
@@ -141,8 +141,8 @@ def split_blocks(blocks, classes, total, frac, seed, restarts=200):
 
 
 def find_dataset(root, max_depth=3):
-    """Cerca, sotto `root`, una cartella che contenga sia Dataset/ sia Label/.
-    Salta la cartella di uscita 'split' per non trovare una copia gia' divisa."""
+    """Searches, under `root`, for a folder containing both Dataset/ and Label/.
+    Skips the output folder 'split' so as not to find an already split copy."""
     found = []
     root_depth = root.rstrip(os.sep).count(os.sep)
     for d, subdirs, _ in os.walk(root, followlinks=True):
@@ -154,17 +154,17 @@ def find_dataset(root, max_depth=3):
             found.append(d)
             subdirs[:] = []
     if not found:
-        sys.exit(f"Non trovo nessuna cartella con Dataset/ e Label/ sotto {root}. "
-                 f"Indicala con --dataset \"percorso\".")
+        sys.exit(f"No folder with Dataset/ and Label/ found under {root}. "
+                 f"Give it with --dataset \"path\".")
     if len(found) > 1:
-        sys.exit("Ho trovato piu' cartelle con Dataset/ e Label/:\n  " + "\n  ".join(found) +
-                 "\nIndica quella giusta con --dataset \"percorso\".")
+        sys.exit("Found more than one folder with Dataset/ and Label/:\n  " + "\n  ".join(found) +
+                 "\nGive the right one with --dataset \"path\".")
     return found[0]
 
 
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
-    ap = argparse.ArgumentParser(description="Divisione training/test di Chula-RBC-12")
+    ap = argparse.ArgumentParser(description="Training/test split of Chula-RBC-12")
     ap.add_argument("--dataset", default=None)
     ap.add_argument("--out", default=os.path.join(here, "split"))
     ap.add_argument("--train", type=float, default=0.75)
@@ -178,7 +178,7 @@ def main():
     print(f"Dataset: {a.dataset}")
     images, skipped = load_images(a.dataset)
     if not images:
-        sys.exit("Nessuna immagine con etichette trovata.")
+        sys.exit("No image with labels found.")
     blocks = make_blocks(images, a.block)
     total = {}
     for im in images:
@@ -201,11 +201,11 @@ def main():
             rows.append([im["id"], b["block"], s] + [im["counts"].get(c, 0) for c in classes])
 
     lines = [
-        f"Immagini con etichette: {len(images)} (scartate senza etichette: {skipped})",
-        f"Blocchi da {a.block} immagini: {len(blocks)}   seme: {a.seed}",
-        f"Immagini nel training: {n_img['train']}   nel test: {n_img['test']}",
+        f"Images with labels: {len(images)} (skipped without labels: {skipped})",
+        f"Blocks of {a.block} images: {len(blocks)}   seed: {a.seed}",
+        f"Images in the training set: {n_img['train']}   in the test set: {n_img['test']}",
         "",
-        f"{'classe':<16}{'totale':>8}{'training':>10}{'test':>8}{'% training':>12}",
+        f"{'class':<16}{'total':>8}{'training':>10}{'test':>8}{'% training':>12}",
     ]
     for c in classes:
         tr = train_c[c]
@@ -213,20 +213,20 @@ def main():
                      f"{total[c] - tr:>8}{100 * tr / total[c]:>11.1f}%")
     tot_all = sum(total.values())
     tr_all = sum(train_c.values())
-    lines.append(f"{'TOTALE':<16}{tot_all:>8}{tr_all:>10}{tot_all - tr_all:>8}{100 * tr_all / tot_all:>11.1f}%")
+    lines.append(f"{'TOTAL':<16}{tot_all:>8}{tr_all:>10}{tot_all - tr_all:>8}{100 * tr_all / tot_all:>11.1f}%")
     report = "\n".join(lines)
     print(report)
 
     if a.dry_run:
-        print("\n--dry-run: nessun file copiato.")
+        print("\n--dry-run: no file copied.")
         return
 
-    # ci si ferma solo se le cartelle delle immagini esistono gia'
-    # (se ci sono gia' split.csv e report.txt, vengono riscritti)
+    # stop only if the image folders already exist
+    # (split.csv and report.txt, if present, are rewritten)
     existing = [s for s in ("train", "test") if os.path.exists(os.path.join(a.out, s))]
     if existing:
-        sys.exit(f"\nIn {a.out} esistono gia' le cartelle {', '.join(existing)}: "
-                 f"cancellale per rifare la divisione, oppure scegli un'altra cartella con --out.")
+        sys.exit(f"\nThe folders {', '.join(existing)} already exist in {a.out}: "
+                 f"delete them to redo the split, or choose another folder with --out.")
     for s in ("train", "test"):
         os.makedirs(os.path.join(a.out, s, "Dataset"), exist_ok=True)
         os.makedirs(os.path.join(a.out, s, "Label"), exist_ok=True)
@@ -242,7 +242,7 @@ def main():
         w.writerows(sorted(rows))
     with open(os.path.join(a.out, "report.txt"), "w") as f:
         f.write(report + "\n")
-    print(f"\nFatto. File copiati in: {a.out}")
+    print(f"\nDone. Files copied to: {a.out}")
 
 
 if __name__ == "__main__":

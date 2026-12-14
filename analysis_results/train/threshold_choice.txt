@@ -1,0 +1,15 @@
+CHOICE OF THE UNKNOWN THRESHOLD (on the training cells)
+
+A cell is unknown if no class has a probability at least equal to the threshold.
+For each threshold: fraction of unknown cells, and mean efficiency, purity and F1 over the 12 classes.
+
+Threshold   unknown  efficiency    purity      F1
+0.00           0.0%       77.5%     65.3%   0.689
+0.30           3.2%       76.7%     66.5%   0.691
+0.40          15.8%       72.8%     70.5%   0.693
+0.50          32.9%       65.2%     75.5%   0.671
+0.60          49.2%       55.3%     80.8%   0.624
+0.70          62.3%       45.3%     85.3%   0.553
+
+Chosen: 0.40 (highest mean F1).
+Note: these are training values, hence optimistic. The real judgement is on the test set.

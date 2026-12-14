@@ -1,0 +1,14 @@
+STEP 2 - Segmentation: Otsu threshold and Fill Holes
+Image: 22.jpg (640 x 480 pixels)
+Each line: key = value   (explanation)
+
+otsu_threshold = 176   (levels 0..threshold = cell; in the macro it is otsu_threshold)
+pixels_below_threshold = 111553 (36.3%)   (pixels classified as cell by the threshold)
+pixels_otsu_mask = 111553 (36.3%)   (white after Convert to Mask)
+pixels_fill_holes_mask = 123375 (40.2%)   (white after Fill Holes)
+pixels_added_by_fill_holes = 11822   (central pallors filled)
+holes_filled = 130   (closed areas filled (usually the central pallor of a cell))
+total_objects = 121   (separate objects in the mask, of any area)
+min_area_for_median_px = 200   (smaller objects do not count for the median)
+objects_for_median = 91
+median_area_px = 1211   (typical area of a cell in this image; in the macro it is median_area_px)
